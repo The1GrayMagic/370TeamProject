@@ -120,10 +120,11 @@ public class MainController {
 
     @FXML
     private void initialize() {
-        showHome();
+
         appState.setDatabaseManager(databaseManager);
         appState.getHabitFormDB();
 
+        showHome();
         Platform.runLater(this::setStageToScreenSize);
 
     }
