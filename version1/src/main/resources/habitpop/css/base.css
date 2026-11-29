@@ -355,3 +355,287 @@
 .habit-table .scroll-bar .thumb:hover {
     -fx-background-color: #4F8C70;
 }
+
+/* Dark Mode */
+.root.dark-mode {
+    -fx-base: #252525;
+    -fx-background: #181818;
+    -fx-background-color: #181818;
+    -fx-control-inner-background: #303030;
+    -fx-control-inner-background-alt: #252525;
+    -fx-text-background-color: white;
+}
+
+/* Page backgrounds */
+
+.dark-mode .home-page,
+.dark-mode .settings-page,
+.dark-mode .habit-list,
+.dark-mode .habit-table {
+    -fx-background-color: #181818;
+}
+
+/* Navigation bar */
+
+.dark-mode .main-bar {
+    -fx-background-color: #252525;
+    -fx-border-color: transparent transparent #444444 transparent;
+}
+
+.dark-mode .app-title {
+    -fx-text-fill: #B5E5D5;
+    -fx-fill: #B5E5D5;
+}
+
+/* Home cards and schedule rows */
+
+.dark-mode .home-card,
+.dark-mode .schedule-row {
+    -fx-background-color: #252525;
+    -fx-border-color: #444444;
+    -fx-effect: none;
+}
+
+/* Text */
+
+.dark-mode .label,
+.dark-mode .check-box,
+.dark-mode .radio-button,
+.dark-mode .habit-checkbox,
+.dark-mode .priority-radio,
+.dark-mode .schedule-row .check-box {
+    -fx-text-fill: white;
+}
+
+/* Titles and headings */
+
+.dark-mode .page-title,
+.dark-mode .home-page .page-title,
+.dark-mode .section-title,
+.dark-mode .form-heading {
+    -fx-text-fill: #B5E5D5;
+    -fx-fill: #B5E5D5;
+}
+
+.dark-mode .page-subtitle,
+.dark-mode .home-page .page-subtitle,
+.dark-mode .form-label {
+    -fx-text-fill: #A0B8AF;
+    -fx-fill: #A0B8AF;
+}
+
+/* Settings page text */
+
+.dark-mode .settings-heading {
+    -fx-fill: #B5E5D5;
+}
+
+.dark-mode .settings-subtitle {
+    -fx-fill: #A0B8AF;
+}
+
+/* Buttons */
+
+.dark-mode .button,
+.dark-mode .toggle-button,
+.dark-mode .home-page .toggle-button {
+    -fx-background-color: #383838;
+    -fx-text-fill: white;
+}
+
+.dark-mode .button:hover,
+.dark-mode .toggle-button:hover,
+.dark-mode .home-page .toggle-button:hover {
+    -fx-background-color: #484848;
+    -fx-effect: none;
+}
+
+.dark-mode .button:pressed {
+    -fx-background-color: #315E50;
+}
+
+.dark-mode .toggle-button:selected,
+.dark-mode .home-page .toggle-button:selected {
+    -fx-background-color: #315E50;
+    -fx-text-fill: white;
+}
+
+/* Navigation buttons */
+
+.dark-mode .nav-button,
+.dark-mode .settings-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #B5E5D5;
+}
+
+.dark-mode .nav-button:hover,
+.dark-mode .settings-button:hover {
+    -fx-background-color: #383838;
+    -fx-text-fill: white;
+}
+
+/* Input fields */
+
+.dark-mode .form-field,
+.dark-mode .text-field,
+.dark-mode .text-area,
+.dark-mode .combo-box,
+.dark-mode .date-picker {
+    -fx-background-color: #303030;
+    -fx-text-fill: white;
+    -fx-prompt-text-fill: #A0B8AF;
+    -fx-border-color: #555555;
+}
+
+.dark-mode .text-area .content {
+    -fx-background-color: #303030;
+}
+
+.dark-mode .combo-box .list-cell {
+    -fx-text-fill: white;
+    -fx-background-color: #303030;
+}
+
+.dark-mode .combo-box-popup .list-view .list-cell:hover {
+    -fx-background-color: #315E50;
+}
+
+/* Checkboxes */
+
+.dark-mode .check-box .box,
+.dark-mode .habit-checkbox .box {
+    -fx-background-color: #383838;
+    -fx-border-color: #789187;
+}
+
+.dark-mode .habit-checkbox:hover .box {
+    -fx-background-color: #484848;
+}
+
+.dark-mode .check-box:selected .box,
+.dark-mode .habit-checkbox:selected .box {
+    -fx-background-color: #4F8C70;
+    -fx-border-color: #4F8C70;
+}
+
+.dark-mode .check-box:selected .mark {
+    -fx-background-color: white;
+}
+
+/* Scroll panes */
+
+.dark-mode .scroll-pane,
+.dark-mode .scroll-pane > .viewport,
+.dark-mode .location-tabs .scroll-pane {
+    -fx-background-color: #181818;
+    -fx-background: #181818;
+}
+
+/* Tabs */
+
+.dark-mode .tab-pane,
+.dark-mode .tab-pane > .tab-content-area {
+    -fx-background-color: #252525;
+    -fx-border-color: #444444;
+}
+
+.dark-mode .tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: #181818;
+}
+
+.dark-mode .tab-pane .tab {
+    -fx-background-color: #383838;
+}
+
+.dark-mode .tab-pane .tab:selected {
+    -fx-background-color: #315E50;
+}
+
+.dark-mode .tab-pane .tab .tab-label {
+    -fx-text-fill: white;
+}
+
+.dark-mode .location-tabs {
+    -fx-border-color: #444444;
+}
+
+/* Tables */
+
+.dark-mode .table-view,
+.dark-mode .habit-table .table-view {
+    -fx-background-color: #252525;
+    -fx-border-color: #444444;
+}
+
+.dark-mode .habit-table .table-row-cell {
+    -fx-background-color: #252525;
+    -fx-border-color: transparent transparent #444444 transparent;
+}
+
+.dark-mode .habit-table .table-row-cell:even {
+    -fx-background-color: #252525;
+}
+
+.dark-mode .habit-table .table-row-cell:odd {
+    -fx-background-color: #303030;
+}
+
+.dark-mode .habit-table .table-row-cell:hover {
+    -fx-background-color: #383838;
+}
+
+.dark-mode .habit-table .table-row-cell:selected {
+    -fx-background-color: #315E50;
+}
+
+/* Table text */
+
+.dark-mode .habit-table .table-cell,
+.dark-mode .habit-table .table-row-cell:selected .table-cell {
+    -fx-text-fill: white;
+    -fx-border-color: transparent;
+}
+
+/* Table headers */
+
+.dark-mode .habit-table .column-header,
+.dark-mode .habit-table .column-header-background,
+.dark-mode .habit-table .column-header-background .filler {
+    -fx-background-color: #333333;
+    -fx-border-color: transparent transparent #444444 transparent;
+}
+
+.dark-mode .habit-table .column-header .label {
+    -fx-text-fill: #B5E5D5;
+}
+
+.dark-mode .habit-table .placeholder .label,
+.dark-mode .habit-table .table-placeholder .label {
+    -fx-text-fill: #A0B8AF;
+}
+
+/* Scrollbars */
+
+.dark-mode .scroll-bar,
+.dark-mode .habit-table .scroll-bar:vertical,
+.dark-mode .habit-table .scroll-bar:horizontal,
+.dark-mode .location-tabs .scroll-bar:vertical {
+    -fx-background-color: #252525;
+}
+
+.dark-mode .scroll-bar .thumb,
+.dark-mode .habit-table .scroll-bar .thumb,
+.dark-mode .location-tabs .scroll-bar:vertical .thumb {
+    -fx-background-color: #555555;
+}
+
+.dark-mode .habit-table .scroll-bar .thumb:hover,
+.dark-mode .location-tabs .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #4F8C70;
+}
+
+/* Separators */
+
+.dark-mode .separator .line {
+    -fx-border-color: #444444;
+}

@@ -21,6 +21,11 @@ public class Main extends Application {
 
         Scene scene = new Scene(loader.load());
 
+        scene.getStylesheets().add(
+                getClass().getResource("/habitpop/css/base.css")
+                        .toExternalForm()
+        );
+
         stage.setScene(scene);
         stage.setTitle("HabitPop");
         stage.show();

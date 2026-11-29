@@ -18,7 +18,7 @@
       xmlns="http://javafx.com/javafx/26"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="habitPop.controller.SettingsController"
-      stylesheets="@css/base.css">
+      styleClass="settings-page">
 
     <fx:define>
         <ToggleGroup fx:id="themeGroup"/>
@@ -29,17 +29,19 @@
     <children>
 
         <!-- Page title -->
-        <Text text="Settings">
+        <Text text="Settings" styleClass="settings-heading">
             <font>
                 <Font size="36.0"/>
             </font>
         </Text>
 
-        <Text text="Customize HabitPop to fit your preferences."/>
+        <Text text="Customize HabitPop to fit your preferences."
+              styleClass="settings-subtitle"/>
 
+        <Separator/>
 
         <!-- Appearance -->
-        <Text text="Appearance">
+        <Text text="Appearance" styleClass="settings-heading">
             <font>
                 <Font size="24.0"/>
             </font>
@@ -51,7 +53,7 @@
 
             <ToggleButton fx:id="lightThemeButton"
                           text="Light"
-                          selected="true">
+                          onAction="#enableLightMode">
 
                 <toggleGroup>
                     <fx:reference source="themeGroup"/>
@@ -60,7 +62,8 @@
             </ToggleButton>
 
             <ToggleButton fx:id="darkThemeButton"
-                          text="Dark">
+                          text="Dark"
+                          onAction="#enableDarkMode">
 
                 <toggleGroup>
                     <fx:reference source="themeGroup"/>
@@ -74,7 +77,7 @@
 
 
         <!-- Notifications -->
-        <Text text="Notifications">
+        <Text text="Notifications" styleClass="settings-heading">
             <font>
                 <Font size="24.0"/>
             </font>
@@ -102,7 +105,7 @@
 
 
         <!-- Display -->
-        <Text text="Display">
+        <Text text="Display" styleClass="settings-heading">
             <font>
                 <Font size="24.0"/>
             </font>
@@ -171,7 +174,7 @@
 
 
         <!-- Startup -->
-        <Text text="Startup">
+        <Text text="Startup" styleClass="settings-heading">
             <font>
                 <Font size="24.0"/>
             </font>
@@ -191,7 +194,7 @@
 
 
         <!-- Data -->
-        <Text text="Data">
+        <Text text="Data" styleClass="settings-heading">
             <font>
                 <Font size="24.0"/>
             </font>

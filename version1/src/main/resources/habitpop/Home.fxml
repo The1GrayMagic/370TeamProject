@@ -33,13 +33,13 @@ styleClass="home-page">
         <HBox alignment="CENTER_LEFT" spacing="10">
 
             <VBox spacing="5">
-                <Text text="Welcome Back!">
+                <Text text="Welcome Back!" styleClass="page-title">
                     <font>
                         <Font size="26.0"/>
                     </font>
                 </Text>
 
-                <Text text="Small steps make big progress. Keep it up!"/>
+                <Text text="Small steps make big progress. Keep it up!" styleClass="page-subtitle"/>
             </VBox>
 
             <Region HBox.hgrow="ALWAYS"/>
