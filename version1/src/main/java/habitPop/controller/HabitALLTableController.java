@@ -199,7 +199,7 @@ public class HabitALLTableController {
 
                     Habit habit = row.getItem();
                     appState.setSelectedHabit(habit);
-                    mainController.showViewHabit();
+                    mainController.VeiwHabit();
                 }
             });
 

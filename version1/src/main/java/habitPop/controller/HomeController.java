@@ -107,9 +107,7 @@ private void updateProgressTracker() {
     }
 
     appState.setHabits(habits);
-
     weeklyProgressGrid.getChildren().clear();
-
     LocalDate today = LocalDate.now();
 
     double todayProgress =0;
@@ -233,7 +231,7 @@ private void updateProgressTracker() {
             try {
 
                 FXMLLoader loader = new FXMLLoader(
-                        getClass().getResource("/habitpop/New_habit.fxml")
+                        getClass().getResource("/habitpop/NewHabit.fxml")
                 );
 
                 Parent root = loader.load();

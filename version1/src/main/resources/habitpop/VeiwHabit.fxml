@@ -1,148 +1,175 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.Button?>
 <VBox xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="habitPop.controller.ViewHabitController"
-            stylesheets="@css/base.css">
-
-    <HBox>
-        <VBox>
-            <!-- For current data -->
-
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="habitPop.controller.ViewHabitController"
+      stylesheets="@css/base.css"
+      spacing="20.0">
+    <padding>
+        <Insets top="20.0"
+                right="20.0"
+                bottom="20.0"
+                left="20.0"/>
+    </padding>
+    <HBox spacing="30.0"
+          VBox.vgrow="ALWAYS">
+        <!-- LEFT SIDE: HABIT DETAILS -->
+        <VBox spacing="18.0"
+              HBox.hgrow="ALWAYS">
             <!-- Name -->
-            <HBox>
-                <Label styleClass="form-heading" text="Name:" />
-                <Label fx:id="NameLable" text="Name"/>
-                <TextField fx:id="NameField" visible="false" managed="false"/>
+            <HBox spacing="10.0">
+                <Label styleClass="form-heading"
+                       text="Name:" />
+                <Label fx:id="nameLabel"
+                       text="Habit Name" />
             </HBox>
-
-            <!-- Locaiton -->
-            <HBox>
-                <Label styleClass="form-heading" text="Name:" />
-                <Label fx:id="locationLabel" text="Name"/>
-                <TextField fx:id="locationField" visible="false" managed="false"/>
+            <!-- Location -->
+            <HBox spacing="10.0">
+                <Label styleClass="form-heading"
+                       text="Location:" />
+                <Label fx:id="locationLabel"
+                       text="Location" />
             </HBox>
-
-            <VBox>
-                <
-                <Label fx:id="locationLabel" text="Location"/>
-                <TextField fx:id="locationField" visible="false" managed="false"/>
+            <!-- Priority -->
+            <HBox spacing="10.0">
+                <Label styleClass="form-heading"
+                       text="Priority:" />
+                <Label fx:id="priorityLabel"
+                       text="Priority" />
+            </HBox>
+            <!-- Purpose -->
+            <VBox spacing="5.0">
+                <Label styleClass="form-heading"
+                       text="Purpose:" />
+                <Label fx:id="purposeLabel"
+                       text="Habit purpose"
+                       wrapText="true" />
             </VBox>
+            <!-- Schedule -->
+            <VBox spacing="10.0"
+                  styleClass="schedule-section">
+                <Label styleClass="form-heading"
+                       text="Schedule" />
+                <!-- Monday -->
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12.0"
+                      styleClass="schedule-row">
+                    <Label text="Monday"
+                           prefWidth="90.0" />
+                    <FlowPane fx:id="mondayTimes"
+                              hgap="8.0"
+                              vgap="8.0"
+                              prefWrapLength="350.0"
+                              HBox.hgrow="ALWAYS" />
+                </HBox>
+                <!-- Tuesday -->
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12.0"
+                      styleClass="schedule-row">
+                    <Label text="Tuesday"
+                           prefWidth="90.0" />
+                    <FlowPane fx:id="tuesdayTimes"
+                              hgap="8.0"
+                              vgap="8.0"
+                              prefWrapLength="350.0"
+                              HBox.hgrow="ALWAYS" />
+                </HBox>
+                <!-- Wednesday -->
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12.0"
+                      styleClass="schedule-row">
+                    <Label text="Wednesday"
+                           prefWidth="90.0" />
+                    <FlowPane fx:id="wednesdayTimes"
+                              hgap="8.0"
+                              vgap="8.0"
+                              prefWrapLength="350.0"
+                              HBox.hgrow="ALWAYS" />
+                </HBox>
+                <!-- Thursday -->
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12.0"
+                      styleClass="schedule-row">
+                    <Label text="Thursday"
+                           prefWidth="90.0" />
+                    <FlowPane fx:id="thursdayTimes"
+                              hgap="8.0"
+                              vgap="8.0"
+                              prefWrapLength="350.0"
+                              HBox.hgrow="ALWAYS" />
+                </HBox>
+                <!-- Friday -->
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12.0"
+                      styleClass="schedule-row">
+                    <Label text="Friday"
+                           prefWidth="90.0" />
+                    <FlowPane fx:id="fridayTimes"
+                              hgap="8.0"
+                              vgap="8.0"
+                              prefWrapLength="350.0"
+                              HBox.hgrow="ALWAYS" />
+                </HBox>
+                <!-- Saturday -->
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12.0"
+                      styleClass="schedule-row">
+                    <Label text="Saturday"
+                           prefWidth="90.0" />
+                    <FlowPane fx:id="saturdayTimes"
+                              hgap="8.0"
+                              vgap="8.0"
+                              prefWrapLength="350.0"
+                              HBox.hgrow="ALWAYS" />
+                </HBox>
+                <!-- Sunday -->
+                <HBox alignment="CENTER_LEFT"
+                      spacing="12.0"
+                      styleClass="schedule-row">
+                    <Label text="Sunday"
+                           prefWidth="90.0" />
+                    <FlowPane fx:id="sundayTimes"
+                              hgap="8.0"
+                              vgap="8.0"
+                              prefWrapLength="350.0"
+                              HBox.hgrow="ALWAYS" />
+                </HBox>
+            </VBox>
+        </VBox>
+        <!-- RIGHT SIDE: HISTORY -->
+        <ScrollPane fx:id="historyScrollPane"
+                    fitToWidth="true"
+                    prefWidth="350.0"
+                    maxHeight="700.0">
 
+            <content>
+                <VBox spacing="12.0"
+                      prefWidth="330.0">
 
-            <ScrollPane fitToWidth="true"
-                        VBox.vgrow="ALWAYS"
-                        hbarPolicy="NEVER">
-                <!-- Schedule -->
-                <VBox maxWidth="700.0" spacing="10.0" styleClass="schedule-section">
+                    <Label text="History"
+                           styleClass="form-heading"/>
 
-
-
-                    <!-- Monday -->
-                    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="schedule-row">
-
-                        <CheckBox fx:id="mondayCheck" text="Monday" />
-
-                        <FlowPane fx:id="mondayTimes" hgap="8.0" prefWrapLength="350.0" vgap="8.0" HBox.hgrow="ALWAYS" />
-
-                        <Button onAction="#addMondayTime" text="+ Add time" />
-
-                    </HBox>
-
-
-                    <!-- Tuesday -->
-                    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="schedule-row">
-
-                        <CheckBox fx:id="tuesdayCheck" text="Tuesday" />
-
-                        <FlowPane fx:id="tuesdayTimes" hgap="8.0" prefWrapLength="350.0" vgap="8.0" HBox.hgrow="ALWAYS" />
-
-                        <Button onAction="#addTuesdayTime" text="+ Add time" />
-
-                    </HBox>
-
-
-                    <!-- Wednesday -->
-                    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="schedule-row">
-
-                        <CheckBox fx:id="wednesdayCheck" text="Wednesday" />
-
-                        <FlowPane fx:id="wednesdayTimes" hgap="8.0" prefWrapLength="350.0" vgap="8.0" HBox.hgrow="ALWAYS" />
-
-                        <Button onAction="#addWednesdayTime" text="+ Add time" />
-
-                    </HBox>
-
-
-                    <!-- Thursday -->
-                    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="schedule-row">
-
-                        <CheckBox fx:id="thursdayCheck" text="Thursday" />
-
-                        <FlowPane fx:id="thursdayTimes" hgap="8.0" prefWrapLength="350.0" vgap="8.0" HBox.hgrow="ALWAYS" />
-
-                        <Button onAction="#addThursdayTime" text="+ Add time" />
-
-                    </HBox>
-
-
-                    <!-- Friday -->
-                    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="schedule-row">
-
-                        <CheckBox fx:id="fridayCheck" text="Friday" />
-
-                        <FlowPane fx:id="fridayTimes" hgap="8.0" prefWrapLength="350.0" vgap="8.0" HBox.hgrow="ALWAYS" />
-
-                        <Button onAction="#addFridayTime" text="+ Add time" />
-
-                    </HBox>
-
-
-                    <!-- Saturday -->
-                    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="schedule-row">
-
-                        <CheckBox fx:id="saturdayCheck" text="Saturday" />
-
-                        <FlowPane fx:id="saturdayTimes" hgap="8.0" prefWrapLength="350.0" vgap="8.0" HBox.hgrow="ALWAYS" />
-
-                        <Button onAction="#addSaturdayTime" text="+ Add time" />
-
-                    </HBox>
-
-
-                    <!-- Sunday -->
-                    <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="schedule-row">
-
-                        <CheckBox fx:id="sundayCheck" text="Sunday" />
-
-                        <FlowPane fx:id="sundayTimes" hgap="8.0" prefWrapLength="350.0" vgap="8.0" HBox.hgrow="ALWAYS" />
-
-                        <Button   />
-
-                    </HBox>
+                    <GridPane fx:id="habitProgressGrid"
+                              hgap="12.0"
+                              vgap="10.0"/>
 
                 </VBox>
-            </ScrollPane>
-
-
-        </VBox>
-
-        <ScrollPane>
-            <!-- For histroy graph -->
-
-
-
+            </content>
 
         </ScrollPane>
-
-
-
-
     </HBox>
+    <Button onAction="#Edit"
+            styleClass="Button"
+            text="Edit Habit"
+            alignment="CENTER_RIGHT"/>
 </VBox>

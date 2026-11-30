@@ -2,6 +2,7 @@ package habitPop.controller;
 
 import habitPop.model.AppStatus;
 import habitPop.model.DataBaseInterface.DatabaseManager;
+import habitPop.model.DayStatus;
 import habitPop.model.Habit;
 import javafx.beans.Observable;
 import javafx.collections.ObservableList;
@@ -12,277 +13,185 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class ViewHabitController {
     private AppStatus appState;
     private DatabaseManager databaseManager;
     private MainController mainController;
 
-    private Habit habits;
+    private Habit habit;
 
+    @FXML private Label nameLabel;
+    @FXML private Label locationLabel;
+    @FXML private Label priorityLabel;
+    @FXML private Label purposeLabel;
 
-    // ---------------- Schedule checkboxes ----------------
+    @FXML private FlowPane mondayTimes;
+    @FXML private FlowPane tuesdayTimes;
+    @FXML private FlowPane wednesdayTimes;
+    @FXML private FlowPane thursdayTimes;
+    @FXML private FlowPane fridayTimes;
+    @FXML private FlowPane saturdayTimes;
+    @FXML private FlowPane sundayTimes;
 
-    @FXML
-    private CheckBox mondayCheck;
-
-    @FXML
-    private CheckBox tuesdayCheck;
-
-    @FXML
-    private CheckBox wednesdayCheck;
-
-    @FXML
-    private CheckBox thursdayCheck;
-
-    @FXML
-    private CheckBox fridayCheck;
-
-    @FXML
-    private CheckBox saturdayCheck;
-
-    @FXML
-    private CheckBox sundayCheck;
-
-
-    // ---------------- Time containers ----------------
-
-    @FXML
-    private FlowPane mondayTimes;
-
-    @FXML
-    private FlowPane tuesdayTimes;
-
-    @FXML
-    private FlowPane wednesdayTimes;
-
-    @FXML
-    private FlowPane thursdayTimes;
-
-    @FXML
-    private FlowPane fridayTimes;
-
-    @FXML
-    private FlowPane saturdayTimes;
-
-    @FXML
-    private FlowPane sundayTimes;
-
-    // --- data
-    @FXML
-    private TextField habitNameField;
-    @FXML
-    private TextField locationField;
-    @FXML
-    private TextField notesField;
-    @FXML
-    private ToggleGroup priorityGroup;
+    @FXML private GridPane habitProgressGrid;
 
     // Actual schedule data
     private final Map<DayOfWeek, List<LocalTime>> timesOfWeek = new HashMap<>();
 
     @FXML
-    private void cancel(ActionEvent event) {
-        // Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-        //stage.close();
-        mainController.showHome();
-
+    private void Edit(ActionEvent event) {
+        mainController.showEdit();
     }
 
-    @FXML private void addHabit(ActionEvent event) {
 
-        String name = habitNameField.getText();
-        String location = locationField.getText();
-        String notes = notesField.getText();
+    private void addTimeChip(FlowPane container, LocalTime time) {
 
-        RadioButton selectedPriority = (RadioButton) priorityGroup.getSelectedToggle();
-        int priority = switch (selectedPriority.getText()) {
-            case "Low" -> 1;
-            case "Medium" -> 2;
-            case "High" -> 3;
-            default -> 1;
-        };
+        Label timeLabel = new Label();
 
-        Habit habit = new Habit(name, notes, priority,timesOfWeek );
-
-        boolean successful = databaseManager.addHabitAndLocation(habit,location) ;
-
-        if (successful) {
-            appState.addHabit(habit);
-            // Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            //stage.close();
-            mainController.showHome();
+        if (time == null) {
+            timeLabel.setText("All Day");
         }
-    }
-
-
-    //----------- add time
-    private LocalTime openTimePicker() {
-
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/habitpop/AddTime.fxml"));
-
-            Parent root = loader.load();
-
-            AddTimeController controller = loader.getController();
-
-            Stage popup = new Stage();
-
-            popup.setTitle("Add Time");
-
-            popup.initModality(Modality.APPLICATION_MODAL);
-            popup.initOwner(habitNameField.getScene().getWindow());
-
-            popup.setScene(new Scene(root));
-            popup.showAndWait();
-
-            return controller.getSelectedTime();
-
+        else {
+            timeLabel.setText(time.format(DateTimeFormatter.ofPattern("h:mm a"))
+            );
         }
-        catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
+
+        timeLabel.getStyleClass().add("time-chip");
+        container.getChildren().add(timeLabel);
     }
-
-    private void addTime(DayOfWeek day, FlowPane container, LocalTime time) {
-        timesOfWeek.get(day).add(time);
-        addTimeChip(container, day, time);
-    }
-
-    private void addTimeChip(FlowPane container, DayOfWeek day, LocalTime time) {
-
-        HBox chip = new HBox();
-
-        chip.setSpacing(5);
-        Label timeLabel = new Label(time.format(DateTimeFormatter.ofPattern("h:mm a")));
-        Button removeButton = new Button("×");
-
-
-        removeButton.setOnAction(event -> {
-            // Remove from actual schedule data
-            timesOfWeek.get(day).remove(time);
-            // Remove visible chip
-            container.getChildren().remove(chip);
-        });
-
-        chip.getChildren().addAll(timeLabel, removeButton);
-        chip.getStyleClass().add("time-chip");
-        container.getChildren().add(chip);
-    }
-
-    @FXML
-    private void addMondayTime() {
-        LocalTime time = openTimePicker();
-        if (time == null) { return; }
-
-        addTime(DayOfWeek.MONDAY, mondayTimes, time);
-        mondayCheck.setSelected(true);
-    }
-
-
-    @FXML
-    private void addTuesdayTime() {
-        LocalTime time = openTimePicker();
-        if (time == null) { return; }
-
-
-        addTime(DayOfWeek.TUESDAY, tuesdayTimes, time);
-        tuesdayCheck.setSelected(true);
-    }
-
-
-    @FXML
-    private void addWednesdayTime() {
-        LocalTime time = openTimePicker();
-        if (time == null) { return; }
-
-        addTime(DayOfWeek.WEDNESDAY, wednesdayTimes, time);
-        wednesdayCheck.setSelected(true);
-    }
-
-
-    @FXML
-    private void addThursdayTime() {
-        LocalTime time = openTimePicker();
-        if (time == null) { return; }
-
-
-        addTime(DayOfWeek.THURSDAY, thursdayTimes, time );
-        thursdayCheck.setSelected(true);
-    }
-
-
-    @FXML
-    private void addFridayTime() {
-        LocalTime time = openTimePicker();
-        if (time == null) { return; }
-
-
-        addTime(DayOfWeek.FRIDAY, fridayTimes, time);
-        fridayCheck.setSelected(true);
-    }
-
-
-    @FXML
-    private void addSaturdayTime() {
-        LocalTime time = openTimePicker();
-        if (time == null) { return; }
-
-        addTime(DayOfWeek.SATURDAY, saturdayTimes, time);
-        saturdayCheck.setSelected(true);
-    }
-
-
-    @FXML
-    private void addSundayTime() {
-        LocalTime time = openTimePicker();
-        if (time == null) { return; }
-
-        addTime(DayOfWeek.SUNDAY, sundayTimes, time);
-        sundayCheck.setSelected(true);
-    }
-
-
-    public void populateData(){
-        this.habits = appState.getSelectedHabit();
-
-
-
-
-
-
-
-
-
-    }
-
-
-
-
 
 
     public void setMainController(MainController mainController) {
         this.mainController = mainController;
     }
+    public void setAppState(AppStatus appState) { this.appState = appState; }
+    public void setDatabaseManager(DatabaseManager databaseManager) { this.databaseManager = databaseManager; }
 
-    public void setAppState(AppStatus appState) {
-        this.appState = appState;
-        populateData();
+    public void load() {
+        habit = appState.getSelectedHabit();
+        if (habit == null) {
+            return;
+        }
+
+        nameLabel.setText(habit.getName());
+
+        purposeLabel.setText(habit.getPurpose());
+
+        String priority = switch (habit.getPriority()) {
+            case 1 -> "Low";
+            case 2 -> "Medium";
+            case 3 -> "High";
+            default -> "Unknown";
+        };
+
+        priorityLabel.setText(priority);
+        loadSchedule();
+        loadHabitProgress();
     }
 
-    public void setDatabaseManager(DatabaseManager databaseManager) {
-        this.databaseManager = databaseManager;
+    private void loadSchedule() {
+
+        loadDay(DayOfWeek.MONDAY, mondayTimes);
+        loadDay(DayOfWeek.TUESDAY, tuesdayTimes);
+        loadDay(DayOfWeek.WEDNESDAY, wednesdayTimes);
+        loadDay(DayOfWeek.THURSDAY, thursdayTimes);
+        loadDay(DayOfWeek.FRIDAY, fridayTimes);
+        loadDay(DayOfWeek.SATURDAY, saturdayTimes);
+        loadDay(DayOfWeek.SUNDAY, sundayTimes);
+    }
+
+    private void loadDay(DayOfWeek day, FlowPane container) {
+
+        container.getChildren().clear();
+        List<LocalTime> times = habit.getTimesOfWeek().get(day);
+        if (times == null) {
+            return;
+        }
+        for (LocalTime time : times) {
+            addTimeChip(container, time);
+        }
+    }
+
+    private void loadHabitProgress() {
+
+        habitProgressGrid.getChildren().clear();
+
+        if (habit == null || habit.getHistory() == null) {
+            return;
+        }
+
+        List<DayStatus> history = new ArrayList<>(habit.getHistory());
+
+        history.sort(Comparator.comparing(DayStatus::getDate).reversed());
+
+        int row = 0;
+
+        for (DayStatus dayStatus : history) {
+            LocalDate date = dayStatus.getDate();
+            List<LocalTime> times = habit.getTimesOfWeek().get(date.getDayOfWeek());
+
+            int total = 0;
+            int completed = 0;
+
+            if (times != null) {
+
+                total = times.size();
+
+                for (LocalTime time : times) {
+                    Boolean value = dayStatus.getCompletions().get(time);
+
+                    if (Boolean.TRUE.equals(value)) {
+                        completed++;
+                    }
+                }
+            }
+            double percentage = total == 0 ? 0 : (double) completed / total;
+            addHistoryRow(date, completed, total, percentage, row);
+            row++;
+        }
+    }
+    private void addHistoryRow(LocalDate date, int completed, int total, double percentage, int row) {
+
+        Label dateLabel = new Label(date.format(DateTimeFormatter.ofPattern("EEE, MMM d")));
+        Region cell = new Region();
+
+        cell.setMinSize(30, 30);
+        cell.setPrefSize(30, 30);
+
+        if (total == 0) {
+            cell.setStyle("-fx-background-color: #EEEEEE;" + "-fx-background-radius: 5;");
+
+        }
+        else if (percentage == 1.0) {
+            cell.setStyle("-fx-background-color: #66BB6A;" + "-fx-background-radius: 5;");
+
+        }
+        else if (percentage > 0) {
+            cell.setStyle("-fx-background-color: #FFCA28;" + "-fx-background-radius: 5;");
+
+        }
+        else {
+            cell.setStyle("-fx-background-color: #EF5350;" + "-fx-background-radius: 5;");
+        }
+
+        Label percentLabel = new Label(Math.round(percentage * 100) + "%");
+        Tooltip.install(cell, new Tooltip(completed + " / " + total + " completed"));
+
+        habitProgressGrid.add(dateLabel, 0, row);
+        habitProgressGrid.add(cell, 1, row);
+        habitProgressGrid.add(percentLabel, 2, row);
     }
 }

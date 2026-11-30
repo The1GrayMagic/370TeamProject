@@ -126,7 +126,7 @@ public class UpcomingController {
                     UpcomingOccurrence occurrence = row.getItem();
                     Habit habit = occurrence.getHabit();
                     appState.setSelectedHabit(habit);
-                    mainController.showViewHabit();
+                    mainController.VeiwHabit();
                 }
             });
 
@@ -140,14 +140,9 @@ public class UpcomingController {
 
         for (int i = 0; i < 7; i++) {
 
-            LocalDate date =
-                    LocalDate.now().plusDays(i);
-
-            DayOfWeek day =
-                    date.getDayOfWeek();
-
-            List<LocalTime> times =
-                    habit.getTimesOfWeek().get(day);
+            LocalDate date = LocalDate.now().plusDays(i);
+            DayOfWeek day = date.getDayOfWeek();
+            List<LocalTime> times = habit.getTimesOfWeek().get(day);
 
             if (times == null) {
                 continue;
@@ -160,8 +155,7 @@ public class UpcomingController {
                     continue;
                 }
 
-                LocalDateTime occurrence =
-                        LocalDateTime.of(date, time);
+                LocalDateTime occurrence = LocalDateTime.of(date, time);
 
                 if (occurrence.isAfter(now)) {
 
@@ -213,34 +207,17 @@ public class UpcomingController {
         habitTable.setItems(FXCollections.observableArrayList(upcoming));
     }
 
-    private void setCompleted(
-            UpcomingOccurrence occurrence,
-            boolean completed) {
+    private void setCompleted(UpcomingOccurrence occurrence, boolean completed) {
 
-        Habit habit =
-                occurrence.getHabit();
-
-        DayStatus dayStatus =
-                habit.getDay(
-                        occurrence.getDate()
-                );
+        Habit habit = occurrence.getHabit();
+        DayStatus dayStatus = habit.getDay(occurrence.getDate());
 
         if (dayStatus == null) {
-            System.out.println(
-                    "No DayStatus exists for "
-                            + occurrence.getDate()
-            );
-
+            System.out.println("No DayStatus exists for " + occurrence.getDate());
             return;
         }
-
-        dayStatus.getCompletions().put(
-                occurrence.getTime(),
-                completed
-        );
-
+        dayStatus.getCompletions().put(occurrence.getTime(), completed);
         databaseManager.CompleteHistoryTime();
-
         habitTable.refresh();
     }
 

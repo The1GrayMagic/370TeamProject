@@ -11,8 +11,8 @@ import java.io.IOException;
 
 public class Main extends Application {
 
-    String StartPage = "/habitpop/main-view.fxml" ;
-    String TestPage = "/habitpop/New_habit.fxml" ;
+    String StartPage = "/habitpop/MainView.fxml";
+    String TestPage = "/habitpop/NewHabit.fxml";
 
 
     @Override
@@ -34,4 +34,6 @@ public class Main extends Application {
     public static void main(String[] args) {
         launch();
     }
+
+
 }

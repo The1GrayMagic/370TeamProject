@@ -109,9 +109,7 @@ public class CompletePopupController {
                             setText(null);
                         }
                         else {
-                            setText(
-                                    occurrence.getDisplayDateTime()
-                            );
+                            setText(occurrence.getDisplayDateTime());
                         }
                     }
                 }

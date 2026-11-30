@@ -5,7 +5,6 @@ import habitPop.model.DataBaseInterface.DatabaseManager;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.TableView;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
@@ -83,6 +82,23 @@ public class MainController {
                 priorityController.load();
 
             }
+            if (controller instanceof ViewHabitController viewController) {
+
+                viewController.setAppState(appState);
+                viewController.setDatabaseManager(databaseManager);
+                viewController.setMainController(this);
+
+                viewController.load();
+            }
+
+            if (controller instanceof EditHabitController editHabitController) {
+
+                editHabitController.setAppState(appState);
+                editHabitController.setDatabaseManager(databaseManager);
+                editHabitController.setMainController(this);
+
+                editHabitController.load();
+            }
 
             pageContainer.getChildren().setAll(page);
 
@@ -105,7 +121,7 @@ public class MainController {
         loadPage("Home.fxml");
     }
      void showNewHabit() {
-        loadPage("New_habit.fxml");
+        loadPage("NewHabit.fxml");
     }
 
 
@@ -125,6 +141,11 @@ public class MainController {
     }
 
     @FXML
+    public void showEdit() { loadPage("EditHabit.fxml"); }
+    @FXML
+    public void VeiwHabit() { loadPage("VeiwHabit.fxml"); }
+
+    @FXML
     private void initialize() {
 
         appState.setDatabaseManager(databaseManager);
@@ -135,5 +156,7 @@ public class MainController {
 
     }
 
-    public void showViewHabit() {loadPage("");}
+    public void showViewHabit() {VeiwHabit();}
+
+
 }
