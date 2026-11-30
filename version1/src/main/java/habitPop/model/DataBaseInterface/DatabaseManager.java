@@ -446,4 +446,8 @@ return false;
     }
 
 
+    public void CompleteHistoryTime() {
+
+
+    }
 }

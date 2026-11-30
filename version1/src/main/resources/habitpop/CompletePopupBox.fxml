@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="habitPop.controller.CompletePopupController"
+      spacing="15"
+      alignment="CENTER"
+      prefWidth="350"
+      prefHeight="220">
+
+    <padding>
+        <Insets top="20"
+                right="20"
+                bottom="20"
+                left="20"/>
+    </padding>
+
+    <Label text="Mark Habit Complete"
+           style="-fx-font-size: 20px; -fx-font-weight: bold;" />
+
+    <Label fx:id="habitNameLabel"
+           text="Habit Name"
+           style="-fx-font-size: 16px;" />
+
+    <Label text="Select scheduled time:" />
+
+    <ComboBox fx:id="timeComboBox"
+              prefWidth="220" />
+
+    <HBox spacing="10"
+          alignment="CENTER_RIGHT">
+
+        <Button text="Cancel"
+                onAction="#cancel" />
+
+        <Button text="Complete"
+                onAction="#complete" />
+
+    </HBox>
+
+</VBox>

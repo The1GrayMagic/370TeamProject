@@ -40,9 +40,9 @@ public class HomeController {
     private javafx.scene.control.ProgressIndicator completionProgress;
 
 
-    private void loadHomeContent(String s) {
-
-
+    public void loadHome() {
+        Picker();
+        updateProgressTracker();
     }
 
 
@@ -62,13 +62,18 @@ public class HomeController {
 
                 allController.setAppState(appState);
                 allController.setDatabaseManager(databaseManager);
+                allController.setMainController(mainController);
 
+                allController.loadAll();
             }
 
             if (controller instanceof UpcomingController upController) {
 
                 upController.setAppState(appState);
                 upController.setDatabaseManager(databaseManager);
+                upController.setMainController(mainController);
+
+                upController.loadUpcoming();
 
             }
 
@@ -210,7 +215,7 @@ private void updateProgressTracker() {
         if (!appState.getHomePageUpcoming()){
             appState.SwitchPageUpcoming();
         }
-        loadSubPage("HabitTableAll.fxml");
+        loadSubPage("UpcomingTable.fxml");
     }
 
     @FXML
@@ -256,8 +261,7 @@ private void updateProgressTracker() {
 
     public void setAppState(AppStatus appState) {
     this.appState = appState;
-    Picker();
-    updateProgressTracker();
+
     }
 
     public void setMainController(MainController mainController) {

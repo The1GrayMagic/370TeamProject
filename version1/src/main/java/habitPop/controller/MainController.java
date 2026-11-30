@@ -54,6 +54,8 @@ public class MainController {
                 homeController.setDatabaseManager(databaseManager);
                 homeController.setMainController(this);
 
+                homeController.loadHome();
+
             }
 
             if (controller instanceof NewHabitController newHabitController) {
@@ -68,6 +70,7 @@ public class MainController {
 
                 locationController.setAppState(appState);
                 locationController.setDatabaseManager(databaseManager);
+                locationController.setMainController(this);
 
             }
 
@@ -75,6 +78,9 @@ public class MainController {
 
                 priorityController.setAppState(appState);
                 priorityController.setDatabaseManager(databaseManager);
+                priorityController.setMainController(this);
+
+                priorityController.load();
 
             }
 

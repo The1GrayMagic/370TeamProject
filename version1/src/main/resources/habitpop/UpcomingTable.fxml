@@ -6,10 +6,26 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
+<VBox xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="habitPop.controller.UpcomingController"
             prefHeight="400.0" prefWidth="600.0"
-            stylesheets="@css/base.css">
+            styleClass="habit-table">
 
-</AnchorPane>
+        <!-- Keep table at original size -->
+    <TableView fx:id="habitTable"
+               VBox.vgrow="ALWAYS"
+               maxWidth="Infinity"
+               maxHeight="Infinity">
+
+        <columns>
+            <TableColumn fx:id="nameColumn"  text="Name"/>
+            <TableColumn fx:id="priorityColumn" text="Priority"/>
+            <TableColumn fx:id="dateTimeColumn"  text="Date/Time"/>
+            <TableColumn fx:id="completedColumn" text="Completed"/>
+
+        </columns>
+
+    </TableView>
+
+</VBox>

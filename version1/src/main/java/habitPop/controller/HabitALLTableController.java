@@ -7,11 +7,14 @@ import habitPop.model.Habit;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.CheckBoxTableCell;
-import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -44,19 +47,13 @@ public class HabitALLTableController {
     @FXML
     private TableColumn<Habit, Boolean> completedColumn;
 
-    public void setAppState(AppStatus appState) {
-        this.appState = appState;
-        habitTable.setItems(appState.getHabits());
-        SetupColumes();
-    }
+    public void setAppState(AppStatus appState) { this.appState = appState; }
     public void setDatabaseManager(DatabaseManager databaseManager) {
         this.databaseManager = databaseManager;
     }
     public void setMainController(MainController mainController) {
         this.mainController = mainController;
     }
-
-
 
 
     private void SetupColumes(){
@@ -106,7 +103,8 @@ public class HabitALLTableController {
             return new SimpleStringProperty(text.toString());
         });
 
-        completedColumn.setCellFactory(CheckBoxTableCell.forTableColumn(completedColumn));
+        /*completedColumn.setCellFactory(CheckBoxTableCell.forTableColumn(completedColumn));
+
         completedColumn.setCellValueFactory(data -> {
                 Habit habit = data.getValue(); //get habit
                  //get days of weeks
@@ -115,8 +113,54 @@ public class HabitALLTableController {
 
                 boolean completed = dayStatus != null && dayStatus.getCompletions().containsValue(true);
 
-                return new SimpleBooleanProperty(completed);});
+                return new SimpleBooleanProperty(completed);});*/
     }
+
+        private void openCompletePopup(Habit habit) {
+
+            try {
+
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/habitpop/CompletePopupBox.fxml"));
+                Parent root = loader.load();
+                CompletePopupController controller = loader.getController();
+                controller.setHabit(habit);
+
+                Stage stage = new Stage();
+                stage.initModality(Modality.APPLICATION_MODAL);
+                stage.setTitle("Complete Habit");
+                stage.setScene(new Scene(root));
+                stage.showAndWait();
+
+                if (controller.isSaved()) {
+                    LocalDate date = controller.getSelectedDate();
+                    LocalTime time = controller.getSelectedTime();
+                    markCompleted( habit, date, time);
+                }
+            }
+            catch (IOException e) {
+
+                e.printStackTrace();
+            }
+        }
+        private void markCompleted(Habit habit, LocalDate date, LocalTime time) {
+            DayStatus dayStatus = habit.getDay(date);
+
+        if (dayStatus == null) {
+            List<LocalTime> scheduledTimes = habit.getTimesOfWeek().get(date.getDayOfWeek());
+            dayStatus = new DayStatus(date, scheduledTimes);
+
+            habit.getHistory().add(dayStatus);
+        }
+
+        dayStatus.getCompletions().put(time, true);
+
+        habitTable.refresh();
+
+
+        // database save goes here
+    }
+
+
     @FXML
     private void initialize() {
 
@@ -140,12 +184,10 @@ public class HabitALLTableController {
         habitTable.getItems().add(testHabit);
 
         SetupColumes();
+        setupCompletedColumn();
 
         habitTable.setEditable(true);
 
-        completedColumn.setCellFactory(
-                CheckBoxTableCell.forTableColumn(completedColumn)
-        );
 
         habitTable.setRowFactory(table -> {
 
@@ -164,6 +206,77 @@ public class HabitALLTableController {
             return row;
         });
     }
+    private void setupCompletedColumn() {
+
+        completedColumn.setCellValueFactory(data -> {
+
+            Habit habit = data.getValue();
+            DayStatus dayStatus = habit.getDay(LocalDate.now());
+
+            boolean completed =
+                    dayStatus != null
+                            && dayStatus.getCompletions().containsValue(true);
+
+            return new SimpleBooleanProperty(completed);
+        });
 
 
+        completedColumn.setCellFactory(column ->
+                new TableCell<Habit, Boolean>() {
+
+                    private final CheckBox checkBox = new CheckBox();
+
+                    {
+                        checkBox.setOnAction(event -> {
+
+                            System.out.println("CHECKBOX CLICKED");
+
+                            int row = getIndex();
+
+                            if (row < 0 ||
+                                    row >= getTableView().getItems().size()) {
+                                return;
+                            }
+
+                            Habit habit =
+                                    getTableView()
+                                            .getItems()
+                                            .get(row);
+
+                            System.out.println(
+                                    "Opening popup for: "
+                                            + habit.getName()
+                            );
+
+                            openCompletePopup(habit);
+                        });
+                    }
+
+                    @Override
+                    protected void updateItem(
+                            Boolean completed,
+                            boolean empty) {
+
+                        super.updateItem(completed, empty);
+
+                        if (empty) {
+
+                            setGraphic(null);
+                            return;
+                        }
+
+                        checkBox.setSelected(
+                                Boolean.TRUE.equals(completed)
+                        );
+
+                        setGraphic(checkBox);
+                    }
+                }
+        );
+    }
+
+    public void loadAll() {
+        habitTable.setItems(appState.getHabits());
+        SetupColumes();
+    }
 }

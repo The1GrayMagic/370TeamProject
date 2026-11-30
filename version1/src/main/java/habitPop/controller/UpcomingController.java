@@ -2,19 +2,255 @@ package habitPop.controller;
 
 import habitPop.model.AppStatus;
 import habitPop.model.DataBaseInterface.DatabaseManager;
+import habitPop.model.DayStatus;
+import habitPop.model.Habit;
+import habitPop.model.UpcomingOccurrence;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.scene.control.*;
+
+import java.time.LocalDateTime;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 public class UpcomingController {
+
     private AppStatus appState;
+    private MainController mainController;
     private DatabaseManager databaseManager;
 
-    public void setAppState(AppStatus appState) {
-        this.appState = appState;
+    @FXML
+    private TableView<UpcomingOccurrence> habitTable;
+
+    @FXML
+    private TableColumn<UpcomingOccurrence, String> nameColumn;
+
+    @FXML
+    private TableColumn<UpcomingOccurrence, String> priorityColumn;
+
+    @FXML
+    private TableColumn<UpcomingOccurrence, String> dateTimeColumn;
+
+    @FXML
+    private TableColumn<UpcomingOccurrence, Boolean> completedColumn;
+
+    @FXML
+    private void initialize() {
+
+        nameColumn.setCellValueFactory(data ->
+                new SimpleStringProperty(data.getValue().getHabit().getName())
+        );
+
+        priorityColumn.setCellValueFactory(data -> {
+            int priority =
+                    data.getValue()
+                            .getHabit()
+                            .getPriority();
+            String text = switch (priority) {
+                case 1 -> "Low";
+                case 2 -> "Medium";
+                case 3 -> "High";
+                default -> "Unknown";
+            };
+            return new SimpleStringProperty(text);
+        });
+
+        dateTimeColumn.setCellValueFactory(data ->
+                new SimpleStringProperty(
+                        data.getValue().getDisplayDateTime()
+                )
+        );
+
+        completedColumn.setCellFactory(column -> {
+
+            return new TableCell<UpcomingOccurrence, Boolean>() {
+
+                private final CheckBox checkBox =
+                        new CheckBox();
+
+                {
+                    checkBox.setOnAction(event -> {
+
+                        UpcomingOccurrence occurrence =
+                                getTableView()
+                                        .getItems()
+                                        .get(getIndex());
+
+                        setCompleted(
+                                occurrence,
+                                checkBox.isSelected()
+                        );
+                    });
+                }
+
+                @Override
+                protected void updateItem(
+                        Boolean completed,
+                        boolean empty) {
+
+                    super.updateItem(completed, empty);
+
+                    if (empty) {
+                        setGraphic(null);
+                    }
+                    else {
+
+                        checkBox.setSelected(
+                                Boolean.TRUE.equals(completed)
+                        );
+
+                        setGraphic(checkBox);
+                    }
+                }
+            };
+        });
+
+        setupRows();
     }
 
+    private void setupRows() {
+
+        habitTable.setRowFactory(table -> {
+            TableRow<UpcomingOccurrence> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if (!row.isEmpty()
+                        && event.getClickCount() == 2
+                        && appState != null
+                        && mainController != null) {
+                    UpcomingOccurrence occurrence = row.getItem();
+                    Habit habit = occurrence.getHabit();
+                    appState.setSelectedHabit(habit);
+                    mainController.showViewHabit();
+                }
+            });
+
+            return row;
+        });
+    }
+    private LocalDateTime getNextOccurrence(Habit habit) {
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime next = null;
+
+        for (int i = 0; i < 7; i++) {
+
+            LocalDate date =
+                    LocalDate.now().plusDays(i);
+
+            DayOfWeek day =
+                    date.getDayOfWeek();
+
+            List<LocalTime> times =
+                    habit.getTimesOfWeek().get(day);
+
+            if (times == null) {
+                continue;
+            }
+
+            for (LocalTime time : times) {
+
+                // null currently means "All Day"
+                if (time == null) {
+                    continue;
+                }
+
+                LocalDateTime occurrence =
+                        LocalDateTime.of(date, time);
+
+                if (occurrence.isAfter(now)) {
+
+                    if (next == null
+                            || occurrence.isBefore(next)) {
+
+                        next = occurrence;
+                    }
+                }
+            }
+        }
+
+        return next;
+    }
+
+    private void refreshUpcoming() {
+
+        List<UpcomingOccurrence> upcoming = new ArrayList<>();
+        LocalDateTime now = LocalDateTime.now();
+
+        for (Habit habit : appState.getHabits()) {
+
+            for (int i = 0; i < 7; i++) {
+
+                LocalDate date = LocalDate.now().plusDays(i);
+
+                DayOfWeek day = date.getDayOfWeek();
+                List<LocalTime> times = habit.getTimesOfWeek().get(day);
+
+                if (times == null) { continue; }
+
+                for (LocalTime time : times) {
+
+                    if (time == null) {
+                        upcoming.add(new UpcomingOccurrence(habit, date,null));
+                        continue;
+                    }
+
+                    LocalDateTime occurrence =  LocalDateTime.of(date, time);
+
+                    if (occurrence.isAfter(now)) {
+                        upcoming.add(new UpcomingOccurrence(habit, date,time));
+                    }
+                }
+            }
+        }
+
+        upcoming.sort(Comparator.comparing(UpcomingOccurrence::getDate));
+        habitTable.setItems(FXCollections.observableArrayList(upcoming));
+    }
+
+    private void setCompleted(
+            UpcomingOccurrence occurrence,
+            boolean completed) {
+
+        Habit habit =
+                occurrence.getHabit();
+
+        DayStatus dayStatus =
+                habit.getDay(
+                        occurrence.getDate()
+                );
+
+        if (dayStatus == null) {
+            System.out.println(
+                    "No DayStatus exists for "
+                            + occurrence.getDate()
+            );
+
+            return;
+        }
+
+        dayStatus.getCompletions().put(
+                occurrence.getTime(),
+                completed
+        );
+
+        databaseManager.CompleteHistoryTime();
+
+        habitTable.refresh();
+    }
+
+    public void setAppState(AppStatus appState) { this.appState = appState; }
+    public void setMainController(MainController mainController) {
+        this.mainController = mainController;
+    }
     public void setDatabaseManager(DatabaseManager databaseManager) {
         this.databaseManager = databaseManager;
     }
-
-
+    public void loadUpcoming() { refreshUpcoming(); }
 
 }
