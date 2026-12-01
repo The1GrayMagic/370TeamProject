@@ -66,36 +66,6 @@
     -fx-effect: dropshadow(gaussian, #DCEBDD, 8, 0.2, 0, 2);
 }
 
-.button:pressed {
-    -fx-background-color: #315E50;
-}
-
-.main-bar {
-    -fx-background-color: white;
-    -fx-padding: 12px 22px;
-    -fx-border-color: transparent transparent #DCEBDD transparent;
-    -fx-border-width: 0 0 1px 0;
-}
-
-.app-title {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #397F91;
-}
-
-.nav-button {
-    -fx-background-color: transparent;
-    -fx-text-fill: #567468;
-    -fx-font-size: 16px;
-    -fx-font-weight: normal;
-    -fx-background-radius: 8px;
-}
-
-.nav-button:hover {
-    -fx-background-color: #E7F1E8;
-    -fx-text-fill: #397F91;
-}
-
 .settings-button {
     -fx-background-color: transparent;
     -fx-text-fill: #567468;
@@ -353,7 +323,68 @@
     -fx-background-color: #4F8C70;
 }
 
-<<<<<<< HEAD
+/* Time picker container */
+.time-picker {
+    -fx-background-color: #E7F1E8;
+    -fx-background-radius: 12px;
+    -fx-border-color: #D5E4D8;
+    -fx-border-radius: 12px;
+    -fx-padding: 12px;
+}
+
+/* Hour and minute spinners */
+.time-spinner {
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+    -fx-border-color: #A8C6B0;
+    -fx-border-radius: 8px;
+}
+
+/* Spinner text */
+.time-spinner .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: #315E50;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER;
+}
+
+/* Spinner arrows */
+.time-spinner .increment-arrow-button,
+.time-spinner .decrement-arrow-button {
+    -fx-background-color: #E7F1E8;
+}
+
+.time-spinner .increment-arrow-button:hover,
+.time-spinner .decrement-arrow-button:hover {
+    -fx-background-color: #D5E8DA;
+}
+
+/* Colon between hour and minute */
+.time-separator {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #315E50;
+}
+
+/* AM / PM dropdown */
+.time-ampm {
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+    -fx-border-color: #A8C6B0;
+    -fx-border-radius: 8px;
+    -fx-font-size: 16px;
+}
+
+.time-ampm .list-cell {
+    -fx-text-fill: #315E50;
+    -fx-background-color: white;
+}
+
+.time-ampm .list-cell:hover {
+    -fx-background-color: #E7F1E8;
+}
+
 /* Dark Mode */
 .root.dark-mode {
     -fx-base: #252525;
@@ -369,8 +400,19 @@
 .dark-mode .home-page,
 .dark-mode .settings-page,
 .dark-mode .habit-list,
-.dark-mode .habit-table {
+.dark-mode .habit-table,
+.dark-mode.page-root,
+.dark-mode .page-root,
+.dark-mode .form-card,
+.dark-mode.add-time-popup,
+.dark-mode .add-time-popup,
+.dark-mode .priority-page,
+.dark-mode .location-page {
     -fx-background-color: #181818;
+}
+
+.dark-mode .top-form {
+    -fx-background-color: transparent;
 }
 
 /* Navigation bar */
@@ -636,66 +678,155 @@
 
 .dark-mode .separator .line {
     -fx-border-color: #444444;
-=======
-/* Time picker container */
-.time-picker {
-    -fx-background-color: #E7F1E8;
-    -fx-background-radius: 12px;
-    -fx-border-color: #D5E4D8;
-    -fx-border-radius: 12px;
-    -fx-padding: 12px;
 }
 
-/* Hour and minute spinners */
-.time-spinner {
+/* Dark mode priority radio buttons */
+
+.dark-mode .priority-radio .radio {
+    -fx-background-color: #383838;
+    -fx-border-color: #789187;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+}
+
+.dark-mode .priority-radio:hover .radio {
+    -fx-border-color: #B5E5D5;
+}
+
+.dark-mode .priority-radio:selected .radio {
+    -fx-background-color: #315E50;
+    -fx-border-color: #B5E5D5;
+}
+
+.dark-mode .priority-radio:selected .dot {
     -fx-background-color: white;
-    -fx-background-radius: 8px;
-    -fx-border-color: #A8C6B0;
-    -fx-border-radius: 8px;
 }
 
-/* Spinner text */
-.time-spinner .text-field {
+/* Dark mode New Habit schedule */
+
+.dark-mode .schedule-section {
+    -fx-background-color: #181818;
+}
+
+.dark-mode .page-root .scroll-pane,
+.dark-mode .page-root .scroll-pane > .viewport {
+    -fx-background-color: #181818;
+    -fx-background: #181818;
+}
+
+/* Focused form fields */
+.dark-mode .form-field:focused {
+    -fx-border-color: #4F8C70;
+}
+
+/* Dark mode form buttons */
+
+.dark-mode .primary-button {
+    -fx-background-color: #315E50;
+    -fx-text-fill: white;
+}
+
+.dark-mode .primary-button:hover {
+    -fx-background-color: #4F8C70;
+}
+
+.dark-mode .secondary-button {
+    -fx-background-color: #383838;
+    -fx-text-fill: white;
+}
+
+.dark-mode .secondary-button:hover {
+    -fx-background-color: #484848;
+}
+
+/* Dark mode time chips */
+
+.dark-mode .time-chip {
+    -fx-background-color: #303030;
+    -fx-background-radius: 8px;
+    -fx-border-color: #555555;
+    -fx-border-radius: 8px;
+    -fx-padding: 4px 8px;
+    -fx-alignment: center;
+}
+
+.dark-mode .time-chip .label {
+    -fx-text-fill: #B5E5D5;
+    -fx-font-size: 13px;
+}
+
+.dark-mode .time-chip .button {
     -fx-background-color: transparent;
-    -fx-text-fill: #315E50;
-    -fx-font-size: 20px;
-    -fx-font-weight: bold;
-    -fx-alignment: CENTER;
+    -fx-text-fill: white;
+    -fx-padding: 2px 6px;
 }
 
-/* Spinner arrows */
-.time-spinner .increment-arrow-button,
-.time-spinner .decrement-arrow-button {
-    -fx-background-color: #E7F1E8;
+.dark-mode .time-chip .button:hover {
+    -fx-background-color: #484848;
+    -fx-text-fill: #FF8080;
 }
 
-.time-spinner .increment-arrow-button:hover,
-.time-spinner .decrement-arrow-button:hover {
-    -fx-background-color: #D5E8DA;
+/* Dark mode - Add Time controls */
+
+.dark-mode .time-picker {
+    -fx-background-color: transparent;
+    -fx-border-color: #444444;
 }
 
-/* Colon between hour and minute */
-.time-separator {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #315E50;
+.dark-mode .time-separator {
+    -fx-text-fill: #B5E5D5;
 }
 
-/* AM / PM dropdown */
-.time-ampm {
-    -fx-background-color: white;
-    -fx-background-radius: 8px;
-    -fx-border-color: #A8C6B0;
-    -fx-border-radius: 8px;
-    -fx-font-size: 16px;
+.dark-mode .spinner,
+.dark-mode .time-spinner {
+    -fx-background-color: #303030;
 }
 
-.time-ampm .list-cell {
-    -fx-text-fill: #315E50;
-    -fx-background-color: white;
+.dark-mode .time-spinner {
+    -fx-border-color: #555555;
 }
 
-.time-ampm .list-cell:hover {
-    -fx-background-color: #E7F1E8;
->>>>>>> cad4a0d06807ff9ffc7c4d2617bdd41312e9ed5d
+.dark-mode .spinner .text-field,
+.dark-mode .time-spinner .text-field {
+    -fx-background-color: #303030;
+    -fx-text-fill: white;
+}
+
+.dark-mode .spinner .increment-arrow-button,
+.dark-mode .spinner .decrement-arrow-button,
+.dark-mode .time-spinner .increment-arrow-button,
+.dark-mode .time-spinner .decrement-arrow-button {
+    -fx-background-color: #383838;
+}
+
+.dark-mode .spinner .increment-arrow-button:hover,
+.dark-mode .spinner .decrement-arrow-button:hover,
+.dark-mode .time-spinner .increment-arrow-button:hover,
+.dark-mode .time-spinner .decrement-arrow-button:hover {
+    -fx-background-color: #484848;
+}
+
+.dark-mode .spinner .increment-arrow,
+.dark-mode .spinner .decrement-arrow,
+.dark-mode .time-spinner .increment-arrow,
+.dark-mode .time-spinner .decrement-arrow {
+    -fx-background-color: #B5E5D5;
+}
+
+.dark-mode .time-ampm {
+    -fx-background-color: #303030;
+    -fx-border-color: #555555;
+}
+
+.dark-mode .time-ampm .list-cell {
+    -fx-text-fill: white;
+    -fx-background-color: #303030;
+}
+
+.dark-mode .time-ampm .list-cell:hover {
+    -fx-background-color: #315E50;
+}
+
+.dark-mode .time-ampm .arrow {
+    -fx-background-color: #B5E5D5;
 }

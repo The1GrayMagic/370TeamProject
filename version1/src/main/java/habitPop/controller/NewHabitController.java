@@ -263,7 +263,21 @@ public class NewHabitController {
         popup.initModality(Modality.APPLICATION_MODAL);
         popup.initOwner(habitNameField.getScene().getWindow());
 
-        popup.setScene(new Scene(root));
+        Scene popupScene = new Scene(root);
+
+        popupScene.getStylesheets().add(
+                getClass().getResource("/habitpop/css/base.css")
+                        .toExternalForm()
+        );
+
+// Check if the main application is in dark mode
+        Parent mainRoot = habitNameField.getScene().getRoot();
+
+        if (mainRoot.getStyleClass().contains("dark-mode")) {
+            root.getStyleClass().add("dark-mode");
+        }
+
+        popup.setScene(popupScene);
         popup.showAndWait();
 
         return controller.getSelectedTime();

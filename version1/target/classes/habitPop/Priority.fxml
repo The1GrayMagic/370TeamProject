@@ -7,101 +7,78 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.control.ScrollPane?>
 
-<VBox prefHeight="400.0" prefWidth="640.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="habitPop.controller.LocationController" stylesheets="@css/base.css">
-   <children>
-      <TabPane styleClass="location-tabs" tabClosingPolicy="UNAVAILABLE" maxWidth="Infinity" maxHeight="Infinity">
-         <tabs>
-            <Tab text="High">
-               <content>
-                  <ScrollPane fitToWidth="true"
-                              fitToHeight="false"
-                              hbarPolicy="NEVER"
-                              vbarPolicy="AS_NEEDED">
-                     <content>
-                        <VBox alignment="TOP_LEFT"
-                              spacing="12.0"
-                              styleClass="habit-list">
-                           <children>
-                              <CheckBox text="Habit 1" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 2" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 3" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 4" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 5" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 6" styleClass="habit-checkbox"/>
-                           </children>
-                           <padding>
-                              <Insets top="15.0" right="10.0"
-                                      bottom="10.0" left="15.0"/>
-                           </padding>
-                        </VBox>
-                     </content>
-                  </ScrollPane>
-               </content>
-            </Tab>
-         </tabs>
-      </TabPane>
-      <TabPane styleClass="location-tabs" tabClosingPolicy="UNAVAILABLE" maxWidth="Infinity" maxHeight="Infinity">
-         <tabs>
-            <Tab text="Med">
-               <content>
-                  <ScrollPane fitToWidth="true"
-                              fitToHeight="false"
-                              hbarPolicy="NEVER"
-                              vbarPolicy="AS_NEEDED">
-                     <content>
-                        <VBox alignment="TOP_LEFT"
-                              spacing="12.0"
-                              styleClass="habit-list">
-                           <children>
-                              <CheckBox text="Habit 1" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 2" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 3" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 4" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 5" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 6" styleClass="habit-checkbox"/>
-                           </children>
-                           <padding>
-                              <Insets top="15.0" right="10.0"
-                                      bottom="10.0" left="15.0"/>
-                           </padding>
-                        </VBox>
-                     </content>
-                  </ScrollPane>
-               </content>
-            </Tab>
-         </tabs>
-      </TabPane>
-      <TabPane styleClass="location-tabs" tabClosingPolicy="UNAVAILABLE" maxWidth="Infinity" maxHeight="Infinity">
-         <tabs>
-            <Tab text="Low">
-               <content>
-                  <ScrollPane fitToWidth="true"
-                              fitToHeight="false"
-                              hbarPolicy="NEVER"
-                              vbarPolicy="AS_NEEDED">
-                     <content>
-                        <VBox alignment="TOP_LEFT"
-                              spacing="12.0"
-                              styleClass="habit-list">
-                           <children>
-                              <CheckBox text="Habit 1" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 2" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 3" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 4" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 5" styleClass="habit-checkbox"/>
-                              <CheckBox text="Habit 6" styleClass="habit-checkbox"/>
-                           </children>
-                           <padding>
-                              <Insets top="15.0" right="10.0"
-                                      bottom="10.0" left="15.0"/>
-                           </padding>
-                        </VBox>
-                     </content>
-                  </ScrollPane>
-               </content>
-            </Tab>
-         </tabs>
-      </TabPane>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
 
-   </children>
+<VBox prefHeight="600.0"
+      prefWidth="900.0"
+      spacing="15.0"
+      xmlns="http://javafx.com/javafx/26"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="habitPop.controller.PriorityController"
+      stylesheets="@css/base.css">
+
+   <padding>
+      <Insets top="15.0"
+              right="15.0"
+              bottom="15.0"
+              left="15.0"/>
+   </padding>
+   <!-- HIGH PRIORITY -->
+   <TabPane styleClass="location-tabs"
+            tabClosingPolicy="UNAVAILABLE"
+            VBox.vgrow="ALWAYS">
+      <tabs>
+         <Tab text="High">
+            <content>
+               <TableView fx:id="highTable"
+                          prefHeight="180.0">
+                  <columns>
+                     <TableColumn fx:id="highNameColumn"
+                                  text="Habit"
+                                  prefWidth="400.0"/>
+                  </columns>
+               </TableView>
+            </content>
+         </Tab>
+      </tabs>
+   </TabPane>
+   <!-- MEDIUM PRIORITY -->
+   <TabPane styleClass="location-tabs"
+            tabClosingPolicy="UNAVAILABLE"
+            VBox.vgrow="ALWAYS">
+      <tabs>
+         <Tab text="Med">
+            <content>
+               <TableView fx:id="mediumTable"
+                          prefHeight="180.0">
+                  <columns>
+                     <TableColumn fx:id="mediumNameColumn"
+                                  text="Habit"
+                                  prefWidth="400.0"/>
+                  </columns>
+               </TableView>
+            </content>
+         </Tab>
+      </tabs>
+   </TabPane>
+   <!-- LOW PRIORITY -->
+   <TabPane styleClass="location-tabs"
+            tabClosingPolicy="UNAVAILABLE"
+            VBox.vgrow="ALWAYS">
+      <tabs>
+         <Tab text="Low">
+            <content>
+               <TableView fx:id="lowTable"
+                          prefHeight="180.0">
+                  <columns>
+                     <TableColumn fx:id="lowNameColumn"
+                                  text="Habit"
+                                  prefWidth="400.0"/>
+                  </columns>
+               </TableView>
+            </content>
+         </Tab>
+      </tabs>
+   </TabPane>
 </VBox>

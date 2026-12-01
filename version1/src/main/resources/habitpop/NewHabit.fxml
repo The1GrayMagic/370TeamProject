@@ -16,7 +16,7 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.ScrollPane?>
-<VBox alignment="TOP_CENTER" prefHeight="935.0" prefWidth="1536.0" styleClass="page-root" stylesheets="@css/base.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="habitPop.controller.NewHabitController">
+<VBox alignment="TOP_CENTER" prefHeight="935.0" prefWidth="1536.0" styleClass="page-root" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="habitPop.controller.NewHabitController">
 
     <fx:define>
         <ToggleGroup fx:id="priorityGroup" />
