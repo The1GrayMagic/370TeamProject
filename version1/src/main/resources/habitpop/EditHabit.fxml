@@ -1,69 +1,195 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.text.Font?>
-<?import javafx.scene.text.Text?>
-
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<VBox prefHeight="400.0" prefWidth="640.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@css/base.css">
-    <children>
-        <AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="83.0" prefWidth="640.0" VBox.vgrow="ALWAYS">
-            <children>
-                <Text layoutX="10.0" layoutY="30.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Habit details">
-                    <font><Font size="15.0" /></font>
-                </Text>
-                <Text layoutX="10.0" layoutY="60.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Habit name">
-                    <font><Font name="System Bold" size="15.0" /></font>
-                </Text>
-            </children>
-        </AnchorPane>
-        <AnchorPane prefHeight="60.0" prefWidth="640.0">
-            <children>
-                <Text layoutX="50.0" layoutY="24.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Repeats">
-                    <font><Font name="System Bold" size="20.0" /></font>
-                </Text>
-                <Label layoutX="25.0" layoutY="7.0" text="◷" style="-fx-font-size: 20px;" />
-                <Text layoutX="50.0" layoutY="46.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Day 1, Day 2">
-                    <font><Font size="15.0" /></font>
-                </Text>
-            </children>
-        </AnchorPane>
-        <AnchorPane prefHeight="60.0" prefWidth="640.0">
-            <children>
-                <Text layoutX="50.0" layoutY="24.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Scheduled Time">
-                    <font><Font name="System Bold" size="20.0" /></font>
-                </Text>
-                <Label layoutX="25.0" layoutY="7.0" text="◷" style="-fx-font-size: 20px;" />
-                <Text layoutX="50.0" layoutY="46.0" strokeType="OUTSIDE" strokeWidth="0.0" text="4:00 PM">
-                    <font><Font size="15.0" /></font>
-                </Text>
-            </children>
-        </AnchorPane>
-        <AnchorPane prefHeight="60.0" prefWidth="640.0">
-            <children>
-                <Text layoutX="50.0" layoutY="24.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Location">
-                    <font><Font name="System Bold" size="20.0" /></font>
-                </Text>
-                <Label layoutX="25.0" layoutY="7.0" text="⌖" style="-fx-font-size: 20px;" />
-                <Text layoutX="50.0" layoutY="46.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Gym">
-                    <font><Font size="15.0" /></font>
-                </Text>
-            </children>
-        </AnchorPane>
-        <AnchorPane prefHeight="60.0" prefWidth="640.0">
-            <children>
-                <Text layoutX="50.0" layoutY="24.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Priority">
-                    <font><Font name="System Bold" size="20.0" /></font>
-                </Text>
-                <Label layoutX="25.0" layoutY="7.0" text="!" style="-fx-font-size: 20px; -fx-font-weight: bold;" />
-                <Text layoutX="50.0" layoutY="46.0" strokeType="OUTSIDE" strokeWidth="0.0" text="High">
-                    <font><Font size="15.0" /></font>
-                </Text>
-            </children>
-        </AnchorPane>
-        <AnchorPane prefHeight="39.0" prefWidth="640.0" />
-    </children>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
+<?import javafx.scene.control.CheckBox?>
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="habitPop.controller.EditHabitController">
+
+    <children>
+
+        <ScrollPane fitToWidth="true"
+                    hbarPolicy="NEVER"
+                    AnchorPane.topAnchor="0.0"
+                    AnchorPane.bottomAnchor="0.0"
+                    AnchorPane.leftAnchor="0.0"
+                    AnchorPane.rightAnchor="0.0">
+            <content>
+                <VBox spacing="20.0"
+                      prefWidth="900.0">
+                    <padding>
+                        <Insets top="25.0"
+                                right="30.0"
+                                bottom="25.0"
+                                left="30.0"/>
+                    </padding>
+                    <!-- NAME -->
+                    <VBox spacing="6.0">
+                        <Label text="Name"
+                               styleClass="form-heading"/>
+                        <TextField fx:id="nameField"
+                                   promptText="Habit name"/>
+                    </VBox>
+                    <!-- LOCATION -->
+                    <VBox spacing="6.0">
+                        <Label text="Location"
+                               styleClass="form-heading"/>
+                        <TextField fx:id="locationField"
+                                   promptText="Location"/>
+                    </VBox>
+                    <!-- PRIORITY -->
+                    <VBox spacing="8.0">
+                        <Label text="Priority"
+                               styleClass="form-heading"/>
+                        <HBox spacing="15.0">
+                            <RadioButton fx:id="lowPriority"
+                                         text="Low">
+                                <toggleGroup>
+                                    <ToggleGroup fx:id="priorityGroup"/>
+                                </toggleGroup>
+                            </RadioButton>
+                            <RadioButton fx:id="mediumPriority"
+                                         text="Medium"
+                                         toggleGroup="$priorityGroup"/>
+                            <RadioButton fx:id="highPriority"
+                                         text="High"
+                                         toggleGroup="$priorityGroup"/>
+                        </HBox>
+                    </VBox>
+                    <!-- PURPOSE -->
+                    <VBox spacing="6.0">
+                        <Label text="Purpose"
+                               styleClass="form-heading"/>
+                        <TextArea fx:id="purposeField"
+                                  promptText="Why do you want to do this habit?"
+                                  prefRowCount="3"
+                                  wrapText="true"/>
+                    </VBox>
+                    <!-- SCHEDULE -->
+                    <VBox spacing="10.0">
+                        <Label text="Schedule"
+                               styleClass="form-heading"/>
+                        <!-- MONDAY -->
+                        <HBox alignment="CENTER_LEFT"
+                              spacing="12.0">
+                            <CheckBox fx:id="mondayCheck"
+                                      text="Monday"
+                                      prefWidth="110.0"/>
+                            <FlowPane fx:id="mondayTimes"
+                                      hgap="8.0"
+                                      vgap="8.0"
+                                      prefWrapLength="450.0"
+                                      HBox.hgrow="ALWAYS"/>
+                            <Button text="+ Add Time"
+                                    onAction="#addMondayTime"/>
+                        </HBox>
+                        <!-- TUESDAY -->
+                        <HBox alignment="CENTER_LEFT"
+                              spacing="12.0">
+                            <CheckBox fx:id="tuesdayCheck"
+                                      text="Tuesday"
+                                      prefWidth="110.0"/>
+                            <FlowPane fx:id="tuesdayTimes"
+                                      hgap="8.0"
+                                      vgap="8.0"
+                                      prefWrapLength="450.0"
+                                      HBox.hgrow="ALWAYS"/>
+                            <Button text="+ Add Time"
+                                    onAction="#addTuesdayTime"/>
+                        </HBox>
+                        <!-- WEDNESDAY -->
+                        <HBox alignment="CENTER_LEFT"
+                              spacing="12.0">
+                            <CheckBox fx:id="wednesdayCheck"
+                                      text="Wednesday"
+                                      prefWidth="110.0"/>
+                            <FlowPane fx:id="wednesdayTimes"
+                                      hgap="8.0"
+                                      vgap="8.0"
+                                      prefWrapLength="450.0"
+                                      HBox.hgrow="ALWAYS"/>
+                            <Button text="+ Add Time"
+                                    onAction="#addWednesdayTime"/>
+                        </HBox>
+                        <!-- THURSDAY -->
+                        <HBox alignment="CENTER_LEFT"
+                              spacing="12.0">
+                            <CheckBox fx:id="thursdayCheck"
+                                      text="Thursday"
+                                      prefWidth="110.0"/>
+                            <FlowPane fx:id="thursdayTimes"
+                                      hgap="8.0"
+                                      vgap="8.0"
+                                      prefWrapLength="450.0"
+                                      HBox.hgrow="ALWAYS"/>
+                            <Button text="+ Add Time"
+                                    onAction="#addThursdayTime"/>
+                        </HBox>
+                        <!-- FRIDAY -->
+                        <HBox alignment="CENTER_LEFT"
+                              spacing="12.0">
+                            <CheckBox fx:id="fridayCheck"
+                                      text="Friday"
+                                      prefWidth="110.0"/>
+                            <FlowPane fx:id="fridayTimes"
+                                      hgap="8.0"
+                                      vgap="8.0"
+                                      prefWrapLength="450.0"
+                                      HBox.hgrow="ALWAYS"/>
+                            <Button text="+ Add Time"
+                                    onAction="#addFridayTime"/>
+                        </HBox>
+                        <!-- SATURDAY -->
+                        <HBox alignment="CENTER_LEFT"
+                              spacing="12.0">
+                            <CheckBox fx:id="saturdayCheck"
+                                      text="Saturday"
+                                      prefWidth="110.0"/>
+                            <FlowPane fx:id="saturdayTimes"
+                                      hgap="8.0"
+                                      vgap="8.0"
+                                      prefWrapLength="450.0"
+                                      HBox.hgrow="ALWAYS"/>
+                            <Button text="+ Add Time"
+                                    onAction="#addSaturdayTime"/>
+                        </HBox>
+                        <!-- SUNDAY -->
+                        <HBox alignment="CENTER_LEFT"
+                              spacing="12.0">
+                            <CheckBox fx:id="sundayCheck"
+                                      text="Sunday"
+                                      prefWidth="110.0"/>
+                            <FlowPane fx:id="sundayTimes"
+                                      hgap="8.0"
+                                      vgap="8.0"
+                                      prefWrapLength="450.0"
+                                      HBox.hgrow="ALWAYS"/>
+                            <Button text="+ Add Time"
+                                    onAction="#addSundayTime"/>
+                        </HBox>
+                    </VBox>
+                    <!-- BUTTONS -->
+                    <HBox spacing="12.0">
+                        <Button text="Save"
+                                onAction="#saveHabit"/>
+                        <Button text="Cancel"
+                                onAction="#cancel"/>
+                        <Button text="Delete"
+                                onAction="#delete"/>
+                    </HBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </children>
 </VBox>
