@@ -451,6 +451,52 @@ return false;
 
     }
 
+    public boolean saveHabitCompletion(
+            Habit habit,
+            LocalDate date,
+            LocalTime time,
+            boolean completed) {
+
+        if (habit == null || date == null || habit.getId() == -1) {
+            return false;
+        }
+
+        List<LocalTime> scheduledTimes =
+                habit.getTimesOfWeek().get(date.getDayOfWeek());
+
+        if (scheduledTimes == null ||
+                !scheduledTimes.contains(time)) {
+            return false;
+        }
+
+        // Save completion to SQLite
+        boolean saved = historyDatabase.saveCompletion(
+                habit.getId(),
+                date,
+                time,
+                completed
+        );
+
+        if (!saved) {
+            return false;
+        }
+
+        // Update completion in memory
+        DayStatus dayStatus = habit.getDay(date);
+
+        if (dayStatus == null) {
+
+            dayStatus = new DayStatus(date, scheduledTimes);
+
+            habit.getHistory().add(dayStatus);
+        }
+
+        dayStatus.updateOrAdd(time, completed);
+
+        return true;
+    }
+
+
     public String getLocationForHabit(Habit habit) {
         return ""; // need to implement
     }

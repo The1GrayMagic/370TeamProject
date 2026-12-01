@@ -17,8 +17,17 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import java.util.prefs.Preferences;
+import java.time.DayOfWeek;
+import java.time.temporal.TemporalAdjusters;
 
 public class HomeController {
+
+    private final Preferences preferences =
+            Preferences.userRoot().node("habitPop/settings");
+
+    @FXML
+    private GridPane weeklySection;
 
     @FXML
     private VBox homeRoot;
@@ -39,10 +48,19 @@ public class HomeController {
     @FXML
     private javafx.scene.control.ProgressIndicator completionProgress;
 
+    private void applySettings() {
+
+        boolean showProgress =
+                preferences.getBoolean("showProgressGraph", true);
+
+        weeklySection.setVisible(showProgress);
+        weeklySection.setManaged(showProgress);
+    }
 
     public void loadHome() {
-        Picker();
         updateProgressTracker();
+        Picker();
+        applySettings();
     }
 
 
@@ -110,12 +128,24 @@ private void updateProgressTracker() {
     weeklyProgressGrid.getChildren().clear();
     LocalDate today = LocalDate.now();
 
-    double todayProgress =0;
+    String weekStart =
+            preferences.get("weekStart", "Sunday");
+
+    DayOfWeek firstDay =
+            weekStart.equals("Monday")
+                    ? DayOfWeek.MONDAY
+                    : DayOfWeek.SUNDAY;
+
+    LocalDate startOfWeek = today.with(
+            TemporalAdjusters.previousOrSame(firstDay)
+    );
+
+    double todayProgress = 0;
 
     // Display the previous 7 days
     for (int day = 0; day < 7; day++) {
 
-        LocalDate date = today.minusDays(6 - day);
+        LocalDate date = startOfWeek.plusDays(day);
 
         int totalTasks = 0;
         int completedTasks = 0;
@@ -179,16 +209,10 @@ private void updateProgressTracker() {
             cell.setMinSize(20, 20);
             cell.setPrefSize(100, 40);
 
+            cell.getStyleClass().add("progress-cell");
+
             if (row >= 7 - filledCells && totalTasks > 0) {
-                cell.setStyle(
-                    "-fx-background-color: #66BB6A;" +
-                    "-fx-background-radius: 5;"
-                );
-            } else {
-                cell.setStyle(
-                    "-fx-background-color: #EEEEEE;" +
-                    "-fx-background-radius: 5;"
-                );
+                cell.getStyleClass().add("progress-cell-filled");
             }
 
             Tooltip.install(cell, new Tooltip(
@@ -266,9 +290,7 @@ private void updateProgressTracker() {
         this.mainController = mainController;
     }
     public void setDatabaseManager(DatabaseManager databaseManager) {
-    this.databaseManager = databaseManager;
-
-    updateProgressTracker();
+        this.databaseManager = databaseManager;
     }
 
     private void Picker(){

@@ -2,6 +2,7 @@ module version1 {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
+    requires java.prefs;
 
     // JavaFX needs access to Main
     exports habitPop;

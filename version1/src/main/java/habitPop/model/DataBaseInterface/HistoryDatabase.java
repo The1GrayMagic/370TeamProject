@@ -38,7 +38,7 @@ public class HistoryDatabase {
         SET completed = ?
         WHERE habit_id = ?
         AND date = ?
-        AND time = ?
+        AND COALESCE(time, '') = ?
         """;
 
 
@@ -67,7 +67,7 @@ public class HistoryDatabase {
 
                     statement.setInt(1, habitId);
                     statement.setString(2, dayStatus.getDate().toString());
-                    statement.setString(3, entry.getKey().toString());
+                    statement.setString(3, entry.getKey() == null ? "" : entry.getKey().toString());
                     statement.setBoolean(4, entry.getValue());
 
                     statement.executeUpdate();
@@ -93,7 +93,7 @@ public class HistoryDatabase {
 
                 statement.setInt(1, habitId);
                 statement.setString(2, day.getDate().toString());
-                statement.setString(3, entry.getKey().toString());
+                statement.setString(3, entry.getKey() == null ? "" : entry.getKey().toString());
                 statement.setBoolean(4, entry.getValue());
 
                 statement.executeUpdate();
@@ -130,7 +130,7 @@ public class HistoryDatabase {
                 statement.setBoolean(1, entry.getValue());
                 statement.setInt(2, habitId);
                 statement.setString(3, day.getDate().toString());
-                statement.setString(4,entry.getKey().toString());
+                statement.setString(4, entry.getKey() == null ? "" : entry.getKey().toString());
 
                 statement.addBatch();
             }
@@ -214,7 +214,12 @@ public class HistoryDatabase {
         while (result.next()) {
 
             LocalDate date = LocalDate.parse(result.getString("date"));
-            LocalTime time = LocalTime.parse(result.getString("time"));
+            String storedTime = result.getString("time");
+
+            LocalTime time =
+                    storedTime == null || storedTime.isBlank()
+                            ? null
+                            : LocalTime.parse(storedTime);
             boolean completed = result.getBoolean("completed");
 
             DayStatus existingDay = null;
@@ -230,10 +235,71 @@ public class HistoryDatabase {
                 existingDay.updateOrAdd(time, completed);
             } else {
 
-                DayStatus newDay = new DayStatus(date, List.of(time));
+                DayStatus newDay = new DayStatus(
+                        date,
+                        java.util.Collections.singletonList(time)
+                );
                 newDay.updateInList(time, completed);
                 history.add(newDay);
             }
+        }
+    }
+    boolean saveCompletion(
+            int habitId,
+            LocalDate date,
+            LocalTime time,
+            boolean completed) {
+
+        String timeValue = time == null ? "" : time.toString();
+
+        String updateSql = """
+            UPDATE history
+            SET completed = ?
+            WHERE habit_id = ?
+            AND date = ?
+            AND COALESCE(time, '') = ?
+            """;
+
+        try (Connection connection = DatabaseConnection.connectToDB()) {
+
+            connection.setAutoCommit(false);
+
+            try (PreparedStatement update =
+                         connection.prepareStatement(updateSql);
+                 PreparedStatement insert =
+                         connection.prepareStatement(Insert_History_Sql)) {
+
+                update.setBoolean(1, completed);
+                update.setInt(2, habitId);
+                update.setString(3, date.toString());
+                update.setString(4, timeValue);
+
+                int rowsUpdated = update.executeUpdate();
+
+                // Insert history if it does not already exist
+                if (rowsUpdated == 0) {
+
+                    insert.setInt(1, habitId);
+                    insert.setString(2, date.toString());
+                    insert.setString(3, timeValue);
+                    insert.setBoolean(4, completed);
+
+                    insert.executeUpdate();
+                }
+
+                connection.commit();
+                return true;
+
+            } catch (SQLException e) {
+
+                connection.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+            return false;
         }
     }
 

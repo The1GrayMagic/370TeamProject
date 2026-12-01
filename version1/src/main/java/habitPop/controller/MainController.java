@@ -10,6 +10,7 @@ import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.geometry.Rectangle2D;
 import javafx.application.Platform;
+import java.util.prefs.Preferences;
 
 import java.io.IOException;
 
@@ -18,6 +19,8 @@ public class MainController {
     private final DatabaseManager databaseManager = new DatabaseManager();
     private final AppStatus appState = new AppStatus();
 
+    private final Preferences preferences =
+            Preferences.userRoot().node("habitPop/settings");
 
     @FXML
     private AnchorPane pageContainer;
@@ -151,9 +154,25 @@ public class MainController {
         appState.setDatabaseManager(databaseManager);
         appState.getHabitFormDB();
 
-        showHome();
-        Platform.runLater(this::setStageToScreenSize);
+        String defaultPage =
+                preferences.get("defaultPage", "Home");
 
+        switch (defaultPage) {
+
+            case "Location":
+                showLocation();
+                break;
+
+            case "Priority":
+                showPriority();
+                break;
+
+            default:
+                showHome();
+                break;
+        }
+
+        Platform.runLater(this::setStageToScreenSize);
     }
 
     public void showViewHabit() {VeiwHabit();}

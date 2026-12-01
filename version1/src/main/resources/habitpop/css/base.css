@@ -830,3 +830,54 @@
 .dark-mode .time-ampm .arrow {
     -fx-background-color: #B5E5D5;
 }
+
+/* Settings confirmation popup */
+
+.dark-mode.dialog-pane {
+    -fx-background-color: #181818;
+}
+
+.dark-mode.dialog-pane .content {
+    -fx-text-fill: white;
+}
+
+.dark-mode.dialog-pane .label {
+    -fx-text-fill: #B5E5D5;
+}
+
+/* Light mode progress graph */
+
+.progress-cell {
+    -fx-background-color: #EEEEEE;
+    -fx-background-radius: 5px;
+}
+
+.progress-cell.progress-cell-filled {
+    -fx-background-color: #66BB6A;
+}
+
+/* Dark mode progress graph */
+
+.dark-mode .progress-cell {
+    -fx-background-color: #303030;
+}
+
+.dark-mode .progress-cell.progress-cell-filled {
+    -fx-background-color: #4F8C70;
+}
+
+.dark-mode .progress-indicator {
+    -fx-progress-color: #4F8C70;
+}
+
+/* Main content container - Light mode */
+
+#pageContainer {
+    -fx-background-color: #F4F8F3;
+}
+
+/* Main content container - Dark mode */
+
+.dark-mode #pageContainer {
+    -fx-background-color: #181818;
+}

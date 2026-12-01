@@ -6,8 +6,15 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.Parent;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Alert;
+
+import java.util.prefs.Preferences;
+import java.util.prefs.BackingStoreException;
 
 public class SettingsController {
+
+    private final Preferences preferences =
+            Preferences.userRoot().node("habitPop/settings");
 
     @FXML
     private ToggleGroup themeGroup;
@@ -52,7 +59,7 @@ public class SettingsController {
                 "Priority"
         );
 
-        defaultPageCombo.setValue("Home");
+        //defaultPageCombo.setValue("Home");
 
 
         defaultReminderTimeCombo.getItems().addAll(
@@ -64,37 +71,182 @@ public class SettingsController {
                 "6:00 PM",
                 "8:00 PM"
         );
+
+        loadSettings();
+
+        // Match the theme currently being used
+        lightThemeButton.sceneProperty().addListener(
+                (observable, oldScene, newScene) -> {
+
+                    if (newScene != null) {
+
+                        boolean darkMode = newScene.getRoot()
+                                .getStyleClass()
+                                .contains("dark-mode");
+
+                        darkThemeButton.setSelected(darkMode);
+                        lightThemeButton.setSelected(!darkMode);
+                    }
+                }
+        );
     }
 
 
     @FXML
     private void saveSettings() {
 
-        System.out.println("Save settings");
+        //System.out.println("Save settings");
 
-        // TODO:
-        // save settings later
+        Parent root = lightThemeButton.getScene().getRoot();
+
+        preferences.putBoolean(
+                "darkMode",
+                root.getStyleClass().contains("dark-mode")
+        );
+
+        preferences.putBoolean(
+                "enableNotifications",
+                enableNotificationsCheckBox.isSelected()
+        );
+
+        preferences.putBoolean(
+                "notificationSound",
+                notificationSoundCheckBox.isSelected()
+        );
+
+        preferences.putBoolean(
+                "showCompleted",
+                showCompletedCheckBox.isSelected()
+        );
+
+        preferences.putBoolean(
+                "showProgressGraph",
+                showProgressGraphCheckBox.isSelected()
+        );
+
+        if (defaultReminderTimeCombo.getValue() != null) {
+            preferences.put(
+                    "reminderTime",
+                    defaultReminderTimeCombo.getValue()
+            );
+        }
+
+        if (defaultPageCombo.getValue() != null) {
+            preferences.put(
+                    "defaultPage",
+                    defaultPageCombo.getValue()
+            );
+        }
+
+        if (timeFormatGroup.getSelectedToggle() != null) {
+
+            ToggleButton selected =
+                    (ToggleButton) timeFormatGroup.getSelectedToggle();
+
+            preferences.put("timeFormat", selected.getText());
+        }
+
+        if (weekStartGroup.getSelectedToggle() != null) {
+
+            ToggleButton selected =
+                    (ToggleButton) weekStartGroup.getSelectedToggle();
+
+            preferences.put("weekStart", selected.getText());
+        }
+
+        try {
+            preferences.flush();
+
+            System.out.println("Settings saved successfully");
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+
+            alert.setTitle("HabitPop");
+            alert.setHeaderText(null);
+            alert.setContentText("Your settings have been saved.");
+
+            Parent dialogRoot = alert.getDialogPane();
+
+            dialogRoot.getStylesheets().add(
+                    getClass().getResource("/habitpop/css/base.css")
+                            .toExternalForm()
+            );
+
+            if (root.getStyleClass().contains("dark-mode")) {
+                dialogRoot.getStyleClass().add("dark-mode");
+            }
+
+            alert.initOwner(lightThemeButton.getScene().getWindow());
+            alert.showAndWait();
+
+        } catch (BackingStoreException e) {
+            e.printStackTrace();
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setContentText("Unable to save settings.");
+            alert.showAndWait();
+        }
+    }
+
+    // Load previously saved settings
+
+    private void loadSettings() {
+
+        boolean darkMode =
+                preferences.getBoolean("darkMode", false);
+
+        darkThemeButton.setSelected(darkMode);
+        lightThemeButton.setSelected(!darkMode);
+
+        enableNotificationsCheckBox.setSelected(
+                preferences.getBoolean("enableNotifications", true)
+        );
+
+        notificationSoundCheckBox.setSelected(
+                preferences.getBoolean("notificationSound", true)
+        );
+
+        showCompletedCheckBox.setSelected(
+                preferences.getBoolean("showCompleted", true)
+        );
+
+        showProgressGraphCheckBox.setSelected(
+                preferences.getBoolean("showProgressGraph", true)
+        );
+
+        defaultReminderTimeCombo.setValue(
+                preferences.get("reminderTime", "8:00 AM")
+        );
+
+        defaultPageCombo.setValue(
+                preferences.get("defaultPage", "Home")
+        );
+
+        selectToggle(
+                timeFormatGroup,
+                preferences.get("timeFormat", "12 Hour")
+        );
+
+        selectToggle(
+                weekStartGroup,
+                preferences.get("weekStart", "Sunday")
+        );
     }
 
 
-    @FXML
-    private void exportData() {
+    // Restore selected toggle buttons
 
-        System.out.println("Export data");
-    }
+    private void selectToggle(ToggleGroup group, String value) {
 
+        for (var toggle : group.getToggles()) {
 
-    @FXML
-    private void importData() {
+            if (toggle instanceof ToggleButton button
+                    && button.getText().equals(value)) {
 
-        System.out.println("Import data");
-    }
-
-
-    @FXML
-    private void clearHistory() {
-
-        System.out.println("Clear history");
+                group.selectToggle(button);
+                break;
+            }
+        }
     }
 
     @FXML

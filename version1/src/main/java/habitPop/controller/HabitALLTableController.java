@@ -13,7 +13,9 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.collections.FXCollections;
 
+import java.util.prefs.Preferences;
 import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -30,7 +32,8 @@ public class HabitALLTableController {
     private DatabaseManager databaseManager;
     private MainController mainController;
 
-
+    private final Preferences preferences =
+            Preferences.userRoot().node("habitPop/settings");
 
     @FXML
     private TableView<Habit> habitTable;
@@ -55,6 +58,19 @@ public class HabitALLTableController {
         this.mainController = mainController;
     }
 
+    private DateTimeFormatter getTimeFormatter() {
+
+        String timeFormat =
+                preferences.get("timeFormat", "12 Hour");
+
+        System.out.println("All Habits Time Format: [" + timeFormat + "]");
+
+        if (timeFormat.trim().equalsIgnoreCase("24 Hour")) {
+            return DateTimeFormatter.ofPattern("HH:mm");
+        }
+
+        return DateTimeFormatter.ofPattern("h:mm a");
+    }
 
     private void SetupColumes(){
 
@@ -74,8 +90,6 @@ public class HabitALLTableController {
             //return vaule, it is not a string becasue javafx need in a display way
             return new SimpleStringProperty(text);});
 
-        dateTimeColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getName()));
-
         dateTimeColumn.setCellValueFactory(data -> {
             //get data
             Habit habit = data.getValue();
@@ -92,7 +106,7 @@ public class HabitALLTableController {
                         if (time == null) {
                             text.append("All Day");
                         }else {
-                            text.append(time.format(DateTimeFormatter.ofPattern("h:mm a")));
+                            text.append(time.format(getTimeFormatter()));
                             text.append(" ");
                         }
                     }
@@ -128,13 +142,34 @@ public class HabitALLTableController {
                 Stage stage = new Stage();
                 stage.initModality(Modality.APPLICATION_MODAL);
                 stage.setTitle("Complete Habit");
-                stage.setScene(new Scene(root));
+                Scene popupScene = new Scene(root);
+
+                popupScene.getStylesheets().add(
+                        getClass().getResource("/habitpop/css/base.css")
+                                .toExternalForm()
+                );
+
+                Parent mainRoot = habitTable.getScene().getRoot();
+
+                if (mainRoot.getStyleClass().contains("dark-mode")) {
+                    root.getStyleClass().add("dark-mode");
+                }
+
+                stage.initOwner(habitTable.getScene().getWindow());
+
+                stage.setScene(popupScene);
                 stage.showAndWait();
 
                 if (controller.isSaved()) {
+
                     LocalDate date = controller.getSelectedDate();
                     LocalTime time = controller.getSelectedTime();
-                    markCompleted( habit, date, time);
+
+                    markCompleted(habit, date, time);
+
+                } else {
+
+                    habitTable.refresh();
                 }
             }
             catch (IOException e) {
@@ -142,46 +177,36 @@ public class HabitALLTableController {
                 e.printStackTrace();
             }
         }
-        private void markCompleted(Habit habit, LocalDate date, LocalTime time) {
-            DayStatus dayStatus = habit.getDay(date);
+    private void markCompleted(
+            Habit habit,
+            LocalDate date,
+            LocalTime time) {
 
-        if (dayStatus == null) {
-            List<LocalTime> scheduledTimes = habit.getTimesOfWeek().get(date.getDayOfWeek());
-            dayStatus = new DayStatus(date, scheduledTimes);
+        boolean saved = databaseManager.saveHabitCompletion(
+                habit,
+                date,
+                time,
+                true
+        );
 
-            habit.getHistory().add(dayStatus);
+        if (!saved) {
+
+            System.out.println("Failed to save completion");
+
+            habitTable.refresh();
+            return;
         }
 
-        dayStatus.getCompletions().put(time, true);
+        System.out.println(
+                habit.getName() + " completed successfully"
+        );
 
-        habitTable.refresh();
-
-
-        // database save goes here
+        loadAll();
     }
 
 
     @FXML
     private void initialize() {
-
-        Map<DayOfWeek, List<LocalTime>> testSchedule = new HashMap<>();
-
-        for (DayOfWeek day : DayOfWeek.values()) {
-            testSchedule.put(day, new ArrayList<>());
-        }
-
-        testSchedule.get(DayOfWeek.MONDAY)
-                .add(LocalTime.of(8, 0));
-
-        Habit testHabit =
-                new Habit(
-                        "Workout",
-                        "Test habit",
-                        2,
-                        testSchedule
-                );
-
-        habitTable.getItems().add(testHabit);
 
         SetupColumes();
         setupCompletedColumn();
@@ -206,19 +231,43 @@ public class HabitALLTableController {
             return row;
         });
     }
+
+    private boolean isCompleted(Habit habit) {
+
+        LocalDate today = LocalDate.now();
+
+        List<LocalTime> times =
+                habit.getTimesOfWeek().get(today.getDayOfWeek());
+
+        if (times == null || times.isEmpty()) {
+            return false;
+        }
+
+        DayStatus dayStatus = habit.getDay(today);
+
+        if (dayStatus == null) {
+            return false;
+        }
+
+        for (LocalTime time : times) {
+
+            if (!Boolean.TRUE.equals(
+                    dayStatus.getCompletions().get(time))) {
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private void setupCompletedColumn() {
 
-        completedColumn.setCellValueFactory(data -> {
-
-            Habit habit = data.getValue();
-            DayStatus dayStatus = habit.getDay(LocalDate.now());
-
-            boolean completed =
-                    dayStatus != null
-                            && dayStatus.getCompletions().containsValue(true);
-
-            return new SimpleBooleanProperty(completed);
-        });
+        completedColumn.setCellValueFactory(data ->
+                new SimpleBooleanProperty(
+                        isCompleted(data.getValue())
+                )
+        );
 
 
         completedColumn.setCellFactory(column ->
@@ -276,7 +325,26 @@ public class HabitALLTableController {
     }
 
     public void loadAll() {
-        habitTable.setItems(appState.getHabits());
+
+        boolean showCompleted =
+                preferences.getBoolean("showCompleted", true);
+
+        List<Habit> visibleHabits = new ArrayList<>();
+
+        for (Habit habit : appState.getHabits()) {
+
+            if (!showCompleted && isCompleted(habit)) {
+                continue;
+            }
+
+            visibleHabits.add(habit);
+        }
+
+        habitTable.setItems(
+                FXCollections.observableArrayList(visibleHabits)
+        );
+
         SetupColumes();
+        habitTable.refresh();
     }
 }

@@ -9,6 +9,8 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import java.util.prefs.Preferences;
+import javafx.beans.property.SimpleBooleanProperty;
 
 import java.time.LocalDateTime;
 import java.time.DayOfWeek;
@@ -24,6 +26,9 @@ public class UpcomingController {
     private AppStatus appState;
     private MainController mainController;
     private DatabaseManager databaseManager;
+
+    private final Preferences preferences =
+            Preferences.userRoot().node("habitPop/settings");
 
     @FXML
     private TableView<UpcomingOccurrence> habitTable;
@@ -61,12 +66,40 @@ public class UpcomingController {
             return new SimpleStringProperty(text);
         });
 
-        dateTimeColumn.setCellValueFactory(data ->
-                new SimpleStringProperty(
-                        data.getValue().getDisplayDateTime()
+        dateTimeColumn.setCellValueFactory(data -> {
+
+            UpcomingOccurrence occurrence = data.getValue();
+
+            LocalDate date = occurrence.getDate();
+            LocalTime time = occurrence.getTime();
+
+            DateTimeFormatter dateFormatter =
+                    DateTimeFormatter.ofPattern("EEE, MMM d");
+
+            String timeFormat =
+                    preferences.get("timeFormat", "12 Hour");
+
+            DateTimeFormatter timeFormatter =
+                    DateTimeFormatter.ofPattern(
+                            timeFormat.equals("24 Hour")
+                                    ? "HH:mm"
+                                    : "h:mm a"
+                    );
+
+            String displayTime = time == null
+                    ? "All Day"
+                    : time.format(timeFormatter);
+
+            return new SimpleStringProperty(
+                    date.format(dateFormatter) + " - " + displayTime
+            );
+        });
+
+        completedColumn.setCellValueFactory(data ->
+                new SimpleBooleanProperty(
+                        isCompleted(data.getValue())
                 )
         );
-
         completedColumn.setCellFactory(column -> {
 
             return new TableCell<UpcomingOccurrence, Boolean>() {
@@ -77,10 +110,16 @@ public class UpcomingController {
                 {
                     checkBox.setOnAction(event -> {
 
+                        if (getTableRow() == null || isEmpty()) {
+                            return;
+                        }
+
                         UpcomingOccurrence occurrence =
-                                getTableView()
-                                        .getItems()
-                                        .get(getIndex());
+                                getTableRow().getItem();
+
+                        if (occurrence == null) {
+                            return;
+                        }
 
                         setCompleted(
                                 occurrence,
@@ -171,54 +210,113 @@ public class UpcomingController {
         return next;
     }
 
+    private boolean isCompleted(UpcomingOccurrence occurrence) {
+
+        Habit habit = occurrence.getHabit();
+
+        DayStatus dayStatus = habit.getDay(
+                occurrence.getDate()
+        );
+
+        if (dayStatus == null) {
+            return false;
+        }
+
+        return Boolean.TRUE.equals(
+                dayStatus.getCompletions().get(
+                        occurrence.getTime()
+                )
+        );
+    }
+
     private void refreshUpcoming() {
 
         List<UpcomingOccurrence> upcoming = new ArrayList<>();
+
         LocalDateTime now = LocalDateTime.now();
+
+        boolean showCompleted =
+                preferences.getBoolean("showCompleted", true);
 
         for (Habit habit : appState.getHabits()) {
 
             for (int i = 0; i < 7; i++) {
 
-                LocalDate date = LocalDate.now().plusDays(i);
+                LocalDate date = now.toLocalDate().plusDays(i);
 
                 DayOfWeek day = date.getDayOfWeek();
-                List<LocalTime> times = habit.getTimesOfWeek().get(day);
 
-                if (times == null) { continue; }
+                List<LocalTime> times =
+                        habit.getTimesOfWeek().get(day);
+
+                if (times == null) {
+                    continue;
+                }
 
                 for (LocalTime time : times) {
 
-                    if (time == null) {
-                        upcoming.add(new UpcomingOccurrence(habit, date,null));
+                    // Check if the habit is upcoming or all day
+
+                    if (time != null &&
+                            !LocalDateTime.of(date, time).isAfter(now)) {
                         continue;
                     }
 
-                    LocalDateTime occurrence =  LocalDateTime.of(date, time);
+                    UpcomingOccurrence occurrence =
+                            new UpcomingOccurrence(habit, date, time);
 
-                    if (occurrence.isAfter(now)) {
-                        upcoming.add(new UpcomingOccurrence(habit, date,time));
+                    // Hide completed habits when disabled in Settings
+
+                    if (!showCompleted && isCompleted(occurrence)) {
+                        continue;
                     }
+
+                    upcoming.add(occurrence);
                 }
             }
         }
 
-        upcoming.sort(Comparator.comparing(UpcomingOccurrence::getDate));
-        habitTable.setItems(FXCollections.observableArrayList(upcoming));
+        upcoming.sort(
+                Comparator.comparing(UpcomingOccurrence::getDate)
+        );
+
+        habitTable.setItems(
+                FXCollections.observableArrayList(upcoming)
+        );
     }
 
-    private void setCompleted(UpcomingOccurrence occurrence, boolean completed) {
+    private void setCompleted(
+            UpcomingOccurrence occurrence,
+            boolean completed) {
 
-        Habit habit = occurrence.getHabit();
-        DayStatus dayStatus = habit.getDay(occurrence.getDate());
+        boolean saved = databaseManager.saveHabitCompletion(
+                occurrence.getHabit(),
+                occurrence.getDate(),
+                occurrence.getTime(),
+                completed
+        );
 
-        if (dayStatus == null) {
-            System.out.println("No DayStatus exists for " + occurrence.getDate());
+        if (!saved) {
+
+            System.out.println("Failed to save completion");
+
+            habitTable.refresh();
             return;
         }
-        dayStatus.getCompletions().put(occurrence.getTime(), completed);
-        databaseManager.CompleteHistoryTime();
-        habitTable.refresh();
+
+        System.out.println(
+                occurrence.getHabit().getName()
+                        + " - Completed: " + completed
+        );
+
+        if (preferences.getBoolean("showCompleted", true)) {
+
+            habitTable.refresh();
+
+        } else {
+
+            refreshUpcoming();
+        }
     }
 
     public void setAppState(AppStatus appState) { this.appState = appState; }

@@ -6,6 +6,7 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import java.util.prefs.Preferences;
 
 import java.io.IOException;
 
@@ -25,6 +26,13 @@ public class Main extends Application {
                 getClass().getResource("/habitpop/css/base.css")
                         .toExternalForm()
         );
+
+        Preferences preferences =
+                Preferences.userRoot().node("habitPop/settings");
+
+        if (preferences.getBoolean("darkMode", false)) {
+            scene.getRoot().getStyleClass().add("dark-mode");
+        }
 
         stage.setScene(scene);
         stage.setTitle("HabitPop");

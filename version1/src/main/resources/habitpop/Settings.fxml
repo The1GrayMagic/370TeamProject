@@ -193,27 +193,6 @@
         <Separator/>
 
 
-        <!-- Data -->
-        <Text text="Data" styleClass="settings-heading">
-            <font>
-                <Font size="24.0"/>
-            </font>
-        </Text>
-
-        <HBox spacing="10.0">
-
-            <Button text="Export Data"
-                    onAction="#exportData"/>
-
-            <Button text="Import Data"
-                    onAction="#importData"/>
-
-            <Button text="Clear History"
-                    onAction="#clearHistory"/>
-
-        </HBox>
-
-
         <!-- Bottom -->
         <HBox spacing="10.0">
 
