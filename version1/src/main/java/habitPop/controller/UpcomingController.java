@@ -117,14 +117,12 @@ public class UpcomingController {
                         UpcomingOccurrence occurrence =
                                 getTableRow().getItem();
 
-                        if (occurrence == null) {
-                            return;
+                        if (occurrence != null) {
+                            setCompleted(
+                                    occurrence,
+                                    checkBox.isSelected()
+                            );
                         }
-
-                        setCompleted(
-                                occurrence,
-                                checkBox.isSelected()
-                        );
                     });
                 }
 
@@ -266,7 +264,6 @@ public class UpcomingController {
                             new UpcomingOccurrence(habit, date, time);
 
                     // Hide completed habits when disabled in Settings
-
                     if (!showCompleted && isCompleted(occurrence)) {
                         continue;
                     }
@@ -289,6 +286,7 @@ public class UpcomingController {
             UpcomingOccurrence occurrence,
             boolean completed) {
 
+        // Save the completion to the database
         boolean saved = databaseManager.saveHabitCompletion(
                 occurrence.getHabit(),
                 occurrence.getDate(),
@@ -297,26 +295,26 @@ public class UpcomingController {
         );
 
         if (!saved) {
-
             System.out.println("Failed to save completion");
-
             habitTable.refresh();
             return;
         }
+
+        // Read the setting
+        boolean showCompleted =
+                preferences.getBoolean("showCompleted", true);
+
+        // Hide the completed occurrence
+        if (completed && !showCompleted) {
+            habitTable.getItems().remove(occurrence);
+        }
+
+        habitTable.refresh();
 
         System.out.println(
                 occurrence.getHabit().getName()
                         + " - Completed: " + completed
         );
-
-        if (preferences.getBoolean("showCompleted", true)) {
-
-            habitTable.refresh();
-
-        } else {
-
-            refreshUpcoming();
-        }
     }
 
     public void setAppState(AppStatus appState) { this.appState = appState; }
