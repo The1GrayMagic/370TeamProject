@@ -12,7 +12,7 @@ public class DatabaseConnection {
 
     // no need for private, only those in package habitPop.model.DataBaseInterface can access the Strings
     // Primary database location
-    static final String DATA_LOCATION = "jdbc:sqlite:version1/data/habitpop.db";
+    static final String DATA_LOCATION = "jdbc:sqlite:data/habitpop.db";
 
     // Fallback database location
     private static final Path DB_PATH =

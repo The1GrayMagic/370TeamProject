@@ -30,6 +30,10 @@ public class DatabaseManager {
         historyDatabase = new HistoryDatabase();
     }
 
+    public Map<String, List<Habit>> getHabitsGroupedByLocation() {
+    return tabDatabase.getHabitsGroupedByLocation();
+    }
+
 // ------------- Habit ----------------------
 
     public boolean addHabit(Habit habit) {
@@ -272,23 +276,17 @@ public class DatabaseManager {
             return -1;
         }
 
-        /*
-         * Assuming your TabDatabase.insertTab()
-         * returns the tab ID.
-         */
+        int tabId = tabDatabase.insertTab(tab);
 
-        int tabId =
-                tabDatabase.insertTab(tab);
+        if (tabId == -1) {
+            return -1;
+        }
 
+        boolean success = tabDatabase.insertHabitTabs(tab);
 
-        /*
-         * If your Tab model has an ID:
-         *
-         * if (tabId != -1) {
-         *     tab.setId(tabId);
-         * }
-         */
-
+        if (!success) {
+            return -1;
+        }
 
         return tabId;
     }

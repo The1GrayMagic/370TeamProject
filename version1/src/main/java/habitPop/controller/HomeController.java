@@ -3,6 +3,7 @@ package habitPop.controller;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.prefs.Preferences;
 
 import habitPop.model.AppStatus;
 import habitPop.model.DataBaseInterface.DatabaseManager;
@@ -11,15 +12,13 @@ import habitPop.model.Habit;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import java.util.prefs.Preferences;
-import java.time.DayOfWeek;
-import java.time.temporal.TemporalAdjusters;
 
 public class HomeController {
 
@@ -110,8 +109,10 @@ public class HomeController {
     }
 
 
-private void updateProgressTracker() {
 
+
+
+private void updateProgressTracker() {
     if (appState == null || databaseManager == null
             || weeklyProgressGrid == null
             || completionProgress == null) {
@@ -126,107 +127,149 @@ private void updateProgressTracker() {
 
     appState.setHabits(habits);
     weeklyProgressGrid.getChildren().clear();
+
     LocalDate today = LocalDate.now();
-
-    String weekStart =
-            preferences.get("weekStart", "Sunday");
-
-    DayOfWeek firstDay =
-            weekStart.equals("Monday")
-                    ? DayOfWeek.MONDAY
-                    : DayOfWeek.SUNDAY;
-
-    LocalDate startOfWeek = today.with(
-            TemporalAdjusters.previousOrSame(firstDay)
-    );
+    LocalDate firstDate = today.minusDays(27);
 
     double todayProgress = 0;
 
-    // Display the previous 7 days
-    for (int day = 0; day < 7; day++) {
+    // Add weekday headings.
+    // The rightmost column always represents today.
+    for (int column = 0; column < 7; column++) {
+        LocalDate columnDate = today.minusDays(6 - column);
 
-        LocalDate date = startOfWeek.plusDays(day);
+        Label dayLabel = new Label(
+                columnDate.getDayOfWeek().toString()
+        );
 
-        int totalTasks = 0;
-        int completedTasks = 0;
+        dayLabel.getStyleClass().add("progress-day-label");
+        dayLabel.setMaxWidth(Double.MAX_VALUE);
+        dayLabel.setWrapText(true);
 
-        // Check every habit
-        for (Habit habit : habits) {
+        weeklyProgressGrid.add(dayLabel, column + 1, 0);
+        GridPane.setHalignment(dayLabel, javafx.geometry.HPos.CENTER);
+    }
 
-            List<java.time.LocalTime> times =
-                    habit.getTimesOfWeek().get(date.getDayOfWeek());
+    // Add the four weeks of progress.
+    for (int row = 0; row < 4; row++) {
 
-            if (times == null) {
-                continue;
-            }
+        LocalDate weekStart = firstDate.plusDays(row * 7);
+        LocalDate weekEnd = weekStart.plusDays(6);
 
-            for (java.time.LocalTime time : times) {
+        // Add the date range to the left of each row.
+        Label weekLabel = new Label(
+                weekStart.format(
+                        java.time.format.DateTimeFormatter.ofPattern("MM-dd")
+                )
+                + " – " +
+                weekEnd.format(
+                        java.time.format.DateTimeFormatter.ofPattern("MM-dd")
+                )
+        );
 
-                totalTasks++;
+        weekLabel.getStyleClass().add("progress-week-label");
+        weekLabel.setWrapText(true);
+        weekLabel.setMaxWidth(Double.MAX_VALUE);
 
-                // Find completion history for this date
-                List<DayStatus> history = habit.getHistory();
+        weeklyProgressGrid.add(weekLabel, 0, row + 1);
+        GridPane.setHalignment(weekLabel, javafx.geometry.HPos.CENTER);
+        GridPane.setValignment(weekLabel, javafx.geometry.VPos.CENTER);
 
-                if (history == null) {
+        // Add seven days to this row.
+        for (int column = 0; column < 7; column++) {
+
+            LocalDate date = weekStart.plusDays(column);
+
+            int totalTasks = 0;
+            int completedTasks = 0;
+
+            for (Habit habit : habits) {
+
+                if (habit.getTimesOfWeek() == null) {
                     continue;
                 }
 
-                for (DayStatus status : history) {
+                List<java.time.LocalTime> times =
+                        habit.getTimesOfWeek().get(date.getDayOfWeek());
 
-                    if (status.getDate().equals(date)) {
+                if (times == null || times.isEmpty()) {
+                    continue;
+                }
 
-                        Boolean completed =
-                                status.getCompletions().get(time);
+                List<DayStatus> history = habit.getHistory();
 
-                        if (Boolean.TRUE.equals(completed)) {
-                            completedTasks++;
+                for (java.time.LocalTime time : times) {
+                    totalTasks++;
+
+                    if (history == null) {
+                        continue;
+                    }
+
+                    for (DayStatus status : history) {
+                        if (date.equals(status.getDate())) {
+
+                            if (status.getCompletions() != null) {
+                                Boolean completed =
+                                        status.getCompletions().get(time);
+
+                                if (Boolean.TRUE.equals(completed)) {
+                                    completedTasks++;
+                                }
+                            }
+
+                            break;
                         }
-
-                        break;
                     }
                 }
             }
-        }
 
-        // Calculate daily percentage
-        double percentage = totalTasks == 0
-                ? 0
-                : (double) completedTasks / totalTasks;
+            double percentage = totalTasks == 0
+                    ? 0
+                    : (double) completedTasks / totalTasks;
 
-        // Today's percentage is used for the circle
-        if (date.equals(today)) {
-            todayProgress = percentage;
-        }
+            if (date.equals(today)) {
+                todayProgress = percentage;
+            }
 
-        // Convert percentage into 7 graph levels
-        int filledCells = (int) Math.round(percentage * 7);
-
-        // Create the weekly graph column
-        for (int row = 0; row < 7; row++) {
-
+            // Create the progress square.
             Region cell = new Region();
 
-            cell.setMinSize(20, 20);
-            cell.setPrefSize(100, 40);
+            cell.setMinSize(0, 0);
+            cell.setPrefSize(48, 48);
+            cell.setMaxSize(Double.MAX_VALUE, Double.MAX_VALUE);
 
             cell.getStyleClass().add("progress-cell");
 
-            if (row >= 7 - filledCells && totalTasks > 0) {
-                cell.getStyleClass().add("progress-cell-filled");
+            if (totalTasks == 0 || percentage == 0) {
+                cell.getStyleClass().add("progress-level-0");
+            } else if (percentage <= 0.25) {
+                cell.getStyleClass().add("progress-level-1");
+            } else if (percentage <= 0.50) {
+                cell.getStyleClass().add("progress-level-2");
+            } else if (percentage <= 0.75) {
+                cell.getStyleClass().add("progress-level-3");
+            } else {
+                cell.getStyleClass().add("progress-level-4");
             }
 
-            Tooltip.install(cell, new Tooltip(
-                    date + "\n" +
-                    completedTasks + " / " + totalTasks +
-                    " tasks completed\n" +
-                    Math.round(percentage * 100) + "%"
-            ));
+            String tooltipText = totalTasks == 0
+                    ? date + "\nNo habits scheduled"
+                    : date + "\n" + completedTasks + " / " + totalTasks
+                      + " tasks completed\n"
+                      + Math.round(percentage * 100) + "%";
 
-            weeklyProgressGrid.add(cell, day, row);
+            Tooltip.install(cell, new Tooltip(tooltipText));
+
+            // Offset by one column and one row for the labels.
+            weeklyProgressGrid.add(cell, column + 1, row + 1);
+
+            GridPane.setHalignment(cell, javafx.geometry.HPos.CENTER);
+            GridPane.setValignment(cell, javafx.geometry.VPos.CENTER);
+            GridPane.setHgrow(cell, javafx.scene.layout.Priority.ALWAYS);
+            GridPane.setVgrow(cell, javafx.scene.layout.Priority.ALWAYS);
         }
     }
 
-    // Update the circular progress indicator
     completionProgress.setProgress(todayProgress);
 }
 

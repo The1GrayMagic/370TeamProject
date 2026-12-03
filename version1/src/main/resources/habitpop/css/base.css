@@ -848,26 +848,28 @@
 /* Light mode progress graph */
 
 .progress-cell {
-    -fx-background-color: #EEEEEE;
     -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
 }
 
-.progress-cell.progress-cell-filled {
-    -fx-background-color: #66BB6A;
+.progress-level-0 {
+    -fx-background-color: #EEEEEE;
 }
 
-/* Dark mode progress graph */
-
-.dark-mode .progress-cell {
-    -fx-background-color: #303030;
+.progress-level-1 {
+    -fx-background-color: #D9F0E2;
 }
 
-.dark-mode .progress-cell.progress-cell-filled {
-    -fx-background-color: #4F8C70;
+.progress-level-2 {
+    -fx-background-color: #A8DDBB;
 }
 
-.dark-mode .progress-indicator {
-    -fx-progress-color: #4F8C70;
+.progress-level-3 {
+    -fx-background-color: #63BE8B;
+}
+
+.progress-level-4 {
+    -fx-background-color: #238B57;
 }
 
 /* Main content container - Light mode */
@@ -880,4 +882,16 @@
 
 .dark-mode #pageContainer {
     -fx-background-color: #181818;
+}
+
+.progress-day-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+}
+
+.progress-week-label {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
 }
