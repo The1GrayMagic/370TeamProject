@@ -19,6 +19,7 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 public class HomeController {
 
@@ -133,6 +134,8 @@ private void updateProgressTracker() {
     LocalDate firstDate = today.minusDays(27);
 
     double todayProgress = 0;
+    int todayTotalTasks = 0;
+    int todayCompletedTasks = 0;
 
     // Add weekday headings.
     for (int column = 0; column < 7; column++) {
@@ -214,7 +217,11 @@ private void updateProgressTracker() {
                     : (double) completedTasks / totalTasks;
 
             if (date.equals(today)) {
-                todayProgress = percentage;
+                if (date.equals(today)) {
+                    todayProgress = percentage;
+                    todayTotalTasks = totalTasks;
+                    todayCompletedTasks = completedTasks;
+}
             }
 
             // Create the progress square.
@@ -244,7 +251,13 @@ private void updateProgressTracker() {
                       + " tasks completed\n"
                       + Math.round(percentage * 100) + "%";
 
-            Tooltip.install(cell, new Tooltip(tooltipText));
+            Tooltip cellTooltip = new Tooltip(tooltipText);
+
+            // Keep the tooltip visible while hovering.
+            cellTooltip.setShowDuration(Duration.INDEFINITE);
+            cellTooltip.setHideDelay(Duration.millis(100));
+
+            Tooltip.install(cell, cellTooltip);
 
             weeklyProgressGrid.add(cell, column + 1, row + 1);
 
@@ -256,6 +269,25 @@ private void updateProgressTracker() {
     }
 
     completionProgress.setProgress(todayProgress);
+
+    // Create tooltip for the circular progress tracker.
+    String circularTooltipText;
+
+    if (todayTotalTasks == 0) {
+        circularTooltipText = "Today's Progress\nNo history data";
+    } else {
+        circularTooltipText =
+            "Today's Progress\n"
+            + todayCompletedTasks + " / " + todayTotalTasks
+            + " tasks completed\n"
+            + Math.round(todayProgress * 100) + "% completed";
+    }
+
+Tooltip circularTooltip = new Tooltip(circularTooltipText);
+circularTooltip.setShowDuration(Duration.INDEFINITE);
+circularTooltip.setHideDelay(Duration.millis(100));
+
+Tooltip.install(completionProgress, circularTooltip);
 }
 
     @FXML
