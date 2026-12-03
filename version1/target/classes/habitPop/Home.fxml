@@ -112,12 +112,18 @@ styleClass="home-page">
             <VBox alignment="CENTER"
                   maxWidth="Infinity"
                   maxHeight="Infinity"
+                  spacing="75"
                   GridPane.columnIndex="1"
                   GridPane.hgrow="ALWAYS">
 
                 <ProgressIndicator fx:id="completionProgress"
                                    scaleX="5.0"
                                    scaleY="5.0"/>
+                <Text text="Daily Progress" textAlignment="CENTER" style="-fx-fill: #315E50; -fx-font-weight: bold;" >
+                    <font>
+                        <Font size="20.0" />
+                    </font>
+                </Text>
 
             </VBox>
 
