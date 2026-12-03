@@ -1,10 +1,17 @@
 package habitPop.model.DataBaseInterface;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import habitPop.model.Habit;
 import habitPop.model.Tab;
-
-import java.sql.*;
-import java.util.List;
 
 public class TabDatabase {
 
@@ -189,4 +196,60 @@ public class TabDatabase {
         }
     }
 
+
+    public Map<String, List<Habit>> getHabitsGroupedByLocation() {
+
+        Map<String, List<Habit>> groupedHabits = new LinkedHashMap<>();
+
+        String sql = """
+            SELECT
+                tabs.name AS location,
+                habits.id,
+                habits.name,
+                habits.purpose,
+                habits.priority
+            FROM habits
+            LEFT JOIN habit_tabs
+                ON habits.id = habit_tabs.habit_id
+            LEFT JOIN tabs
+                ON habit_tabs.tab_id = tabs.id
+            ORDER BY
+                CASE WHEN tabs.name IS NULL THEN 1 ELSE 0 END,
+                tabs.name COLLATE NOCASE,
+                habits.name COLLATE NOCASE
+            """;
+
+        try (
+            Connection connection = DatabaseConnection.connectToDB();
+            PreparedStatement statement = connection.prepareStatement(sql);
+            ResultSet result = statement.executeQuery()
+        ) {
+
+            while (result.next()) {
+
+                String location = result.getString("location");
+
+                if (location == null || location.isBlank()) {
+                    location = "No Location";
+                }
+
+                Habit habit = new Habit(
+                    result.getString("name"),
+                    result.getString("purpose"),
+                    result.getInt("priority")
+                );
+
+                habit.setId(result.getInt("id"));
+
+                groupedHabits
+                    .computeIfAbsent(location, key -> new ArrayList<>())
+                    .add(habit);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+    return groupedHabits;
+}
 }

@@ -52,7 +52,7 @@ styleClass="home-page">
 
         <!-- WEEKLY PROGRESS SECTION -->
         <GridPane fx:id="weeklySection"
-                  minHeight="250"
+                  minHeight="300"
                   maxWidth="Infinity"
                   VBox.vgrow="ALWAYS">
 
@@ -71,34 +71,39 @@ styleClass="home-page">
 
             <!-- LEFT: WEEKLY GRID -->
             <GridPane fx:id="weeklyProgressGrid"
-                      hgap="8"
-                      vgap="8"
-                      gridLinesVisible="true"
-                      maxWidth="Infinity"
-                      maxHeight="Infinity"
-                      GridPane.columnIndex="0"
-                      GridPane.hgrow="ALWAYS"
-            >
+                alignment="CENTER"
+                hgap="8"
+                vgap="8"
+                maxWidth="Infinity"
+                maxHeight="Infinity"
+                GridPane.columnIndex="0"
+                GridPane.hgrow="ALWAYS"
+                GridPane.vgrow="ALWAYS">
 
-                <columnConstraints>
-                    <ColumnConstraints percentWidth="14.2857"/>
-                    <ColumnConstraints percentWidth="14.2857"/>
-                    <ColumnConstraints percentWidth="14.2857"/>
-                    <ColumnConstraints percentWidth="14.2857"/>
-                    <ColumnConstraints percentWidth="14.2857"/>
-                    <ColumnConstraints percentWidth="14.2857"/>
-                    <ColumnConstraints percentWidth="14.2857"/>
-                </columnConstraints>
+            <columnConstraints>
+                <!-- Week date labels -->
+                <ColumnConstraints percentWidth="16"/>
 
-                <rowConstraints>
-                    <RowConstraints vgrow="ALWAYS"/>
-                    <RowConstraints vgrow="ALWAYS"/>
-                    <RowConstraints vgrow="ALWAYS"/>
-                    <RowConstraints vgrow="ALWAYS"/>
-                    <RowConstraints vgrow="ALWAYS"/>
-                    <RowConstraints vgrow="ALWAYS"/>
-                    <RowConstraints vgrow="ALWAYS"/>
-                </rowConstraints>
+                <!-- Seven day columns -->
+                <ColumnConstraints percentWidth="12"/>
+                <ColumnConstraints percentWidth="12"/>
+                <ColumnConstraints percentWidth="12"/>
+                <ColumnConstraints percentWidth="12"/>
+                <ColumnConstraints percentWidth="12"/>
+                <ColumnConstraints percentWidth="12"/>
+                <ColumnConstraints percentWidth="12"/>
+            </columnConstraints>
+
+            <rowConstraints>
+                <!-- Weekday headings -->
+                <RowConstraints percentHeight="12"/>
+
+                <!-- Four weeks -->
+                <RowConstraints percentHeight="22"/>
+                <RowConstraints percentHeight="22"/>
+                <RowConstraints percentHeight="22"/>
+                <RowConstraints percentHeight="22"/>
+            </rowConstraints>
 
             </GridPane>
 

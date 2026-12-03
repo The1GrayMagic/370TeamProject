@@ -1,18 +1,18 @@
 package habitPop.controller;
 
+import java.io.IOException;
+import java.util.prefs.Preferences;
+
 import habitPop.model.AppStatus;
 import habitPop.model.DataBaseInterface.DatabaseManager;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
-import javafx.geometry.Rectangle2D;
-import javafx.application.Platform;
-import java.util.prefs.Preferences;
-
-import java.io.IOException;
 
 public class MainController {
 
@@ -67,13 +67,13 @@ public class MainController {
                 newHabitController.setMainController(this);
             }
 
-
             if (controller instanceof LocationController locationController) {
 
                 locationController.setAppState(appState);
                 locationController.setDatabaseManager(databaseManager);
                 locationController.setMainController(this);
 
+                locationController.loadLocations();
             }
 
             if (controller instanceof PriorityController priorityController) {
