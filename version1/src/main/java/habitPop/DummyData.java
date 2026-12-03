@@ -161,7 +161,7 @@ public class DummyData {
 
         // ---------------- WORKOUT ----------------
 
-        for (int i = 1; i <= 365; i++) {
+        for (int i = 1; i <= 5; i++) {
 
             LocalDate date =
                     today.minusDays(i);
@@ -193,7 +193,7 @@ public class DummyData {
 
         // ---------------- STUDY ----------------
 
-        for (int i = 1; i <= 365; i++) {
+        for (int i = 1; i <= 5; i++) {
 
             LocalDate date =
                     today.minusDays(i);
@@ -242,7 +242,7 @@ public class DummyData {
 
         // ---------------- DRINK WATER ----------------
 
-        for (int i = 1; i <= 365; i++) {
+        for (int i = 1; i <= 5; i++) {
 
             LocalDate date =
                     today.minusDays(i);
@@ -272,7 +272,7 @@ public class DummyData {
 
         // ---------------- READING ----------------
 
-        for (int i = 1; i <= 365; i++) {
+        for (int i = 1; i <= 5; i++) {
 
             LocalDate date =
                     today.minusDays(i);

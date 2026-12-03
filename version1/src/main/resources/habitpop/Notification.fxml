@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/26"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="habitPop.controller.NotificationController"
+            prefWidth="380.0"
+            prefHeight="145.0"
+            styleClass="notification-root">
+
+    <children>
+        <VBox spacing="12"
+              AnchorPane.topAnchor="0"
+              AnchorPane.bottomAnchor="0"
+              AnchorPane.leftAnchor="0"
+              AnchorPane.rightAnchor="0"
+              styleClass="notification-card">
+
+            <padding>
+                <Insets top="16" right="18" bottom="16" left="18"/>
+            </padding>
+
+            <!-- Header -->
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Circle radius="5" styleClass="notification-dot"/>
+
+                <Label text="HabitPop"
+                       styleClass="notification-brand"/>
+
+                <Label text="NOTIFICATION"
+                       styleClass="notification-tag"/>
+            </HBox>
+
+            <!-- Message -->
+            <VBox spacing="4">
+                <Label text="Habit completed!"
+                       styleClass="notification-title"/>
+
+                <Label fx:id="habitNameText"
+                       text="Drink Water was completed!"
+                       wrapText="true"
+                       styleClass="notification-message"/>
+            </VBox>
+
+            <!-- Actions NOT WORKING YET-->
+            <Button text="Undo" onAction="#handleUndo"/>
+
+
+        </VBox>
+    </children>
+</AnchorPane>

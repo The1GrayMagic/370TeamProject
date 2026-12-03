@@ -21,6 +21,15 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import javafx.fxml.FXMLLoader;
+import javafx.stage.Window;
+import javafx.scene.Parent;
+import javafx.stage.Popup;
+import javafx.stage.Screen;
+import javafx.geometry.Rectangle2D;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
+
 public class UpcomingController {
 
     private AppStatus appState;
@@ -208,6 +217,74 @@ public class UpcomingController {
         return next;
     }
 
+
+    private void showCompletionNotification(UpcomingOccurrence occurrence) {
+
+        try {
+            System.out.println("Attempting to show notification for: " + occurrence.getHabit().getName());
+
+            var resource = getClass().getResource("/habitpop/Notification.fxml");
+
+            System.out.println("FXML resource: " + resource);
+
+            if (resource == null) {
+                throw new RuntimeException("Cannot find notification.fxml!");
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+
+            Parent notificationRoot = loader.load();
+
+            NotificationController controller = loader.getController();
+
+            controller.setHabitName(occurrence.getHabit().getName());
+
+            Popup popup = new Popup();
+            popup.getContent().add(notificationRoot);
+            popup.setAutoHide(true);
+
+            controller.setUndoAction(() -> {
+                setCompleted(occurrence, false);
+                refreshUpcoming();
+                popup.hide();
+            });
+
+            // Prepare the layout before calculating its dimensions
+            notificationRoot.applyCss();
+            notificationRoot.autosize();
+
+            Window owner = habitTable.getScene().getWindow();
+
+            Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
+
+            double popupWidth = notificationRoot.prefWidth(-1);
+            double popupHeight = notificationRoot.prefHeight(-1);
+
+            double x = bounds.getMaxX() - popupWidth - 25;
+            double y = bounds.getMaxY() - popupHeight - 25;
+
+            // Show directly at the bottom-right position
+            popup.show(owner, x, y);
+
+            System.out.println("Notification popup displayed!");
+
+            PauseTransition delay =
+                    new PauseTransition(Duration.seconds(3));
+
+            delay.setOnFinished(event -> popup.hide());
+            delay.play();
+
+        } catch (Exception e) {
+            System.out.println("\n========== NOTIFICATION ERROR ==========");
+            System.out.println("Exception type: " + e.getClass().getName());
+            System.out.println("Exception message: " + e.getMessage());
+
+            e.printStackTrace(System.out);
+
+            System.out.println("========== END ERROR ==========\n");
+        }
+    }
+
     private boolean isCompleted(UpcomingOccurrence occurrence) {
 
         Habit habit = occurrence.getHabit();
@@ -298,6 +375,10 @@ public class UpcomingController {
             System.out.println("Failed to save completion");
             habitTable.refresh();
             return;
+        }
+
+        if (completed) {
+            showCompletionNotification(occurrence);
         }
 
         // Read the setting
