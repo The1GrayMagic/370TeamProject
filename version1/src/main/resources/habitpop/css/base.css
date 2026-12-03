@@ -6,7 +6,13 @@
 .page-title {
     -fx-font-size: 42px;
     -fx-font-weight: bold;
-    -fx-text-fill: #294F48;
+    -fx-fill: #294F48;
+}
+
+.app-title {
+    -fx-font-size: 35px;
+    -fx-font-weight: bold;
+    -fx-fill: #294F48;
 }
 
 .page-subtitle {
