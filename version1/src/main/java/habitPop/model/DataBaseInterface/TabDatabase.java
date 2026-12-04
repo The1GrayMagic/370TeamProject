@@ -250,6 +250,118 @@ public class TabDatabase {
             e.printStackTrace();
         }
 
-    return groupedHabits;
-}
+        return groupedHabits;
+    }
+
+    public boolean updateHabitTab(int habitId, String tabName) {
+
+        if (habitId == -1 || tabName == null || tabName.isBlank()) {
+            return false;
+        }
+
+        // Find existing tab
+        int tabId = getTabIdFromDb(tabName);
+
+        // Create tab if it doesn't exist
+        if (tabId == -1) {
+            tabId = insertTab(new Tab(tabName));
+        }
+
+        if (tabId == -1) {
+            return false;
+        }
+
+        String deleteSql = """
+            DELETE FROM habit_tabs
+            WHERE habit_id = ?
+            """;
+
+        try (
+                Connection connection = DatabaseConnection.connectToDB();
+                PreparedStatement deleteStatement =
+                        connection.prepareStatement(deleteSql);
+                PreparedStatement insertStatement =
+                        connection.prepareStatement(Insert_Tab_Habit_Sql)
+        ) {
+
+            connection.setAutoCommit(false);
+
+            try {
+
+                // Remove previous relationships
+                deleteStatement.setInt(1, habitId);
+                deleteStatement.executeUpdate();
+
+                // Create new relationship
+                insertStatement.setInt(1, habitId);
+                insertStatement.setInt(2, tabId);
+                insertStatement.executeUpdate();
+
+                connection.commit();
+
+                return true;
+
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean removeHabitFromAllTabs(int habitId) {
+
+        String sql = """
+            DELETE FROM habit_tabs
+            WHERE habit_id = ?
+            """;
+
+        try (
+                Connection connection = DatabaseConnection.connectToDB();
+                PreparedStatement statement = connection.prepareStatement(sql)
+        ) {
+
+            statement.setInt(1, habitId);
+            statement.executeUpdate();
+
+            return true;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+    public String getTabName(int habitId) {
+
+        String sql = """
+            SELECT tabs.name
+            FROM tabs
+            JOIN habit_tabs
+                ON tabs.id = habit_tabs.tab_id
+            WHERE habit_tabs.habit_id = ?
+            """;
+
+        try (
+                Connection connection = DatabaseConnection.connectToDB();
+                PreparedStatement statement = connection.prepareStatement(sql)
+        ) {
+
+            statement.setInt(1, habitId);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                if (result.next()) {
+                    return result.getString("name");
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return "No Location";
+    }
 }

@@ -38,6 +38,7 @@ public class ViewHabitController {
     @FXML private Label priorityLabel;
     @FXML private Label purposeLabel;
 
+
     @FXML private FlowPane mondayTimes;
     @FXML private FlowPane tuesdayTimes;
     @FXML private FlowPane wednesdayTimes;
@@ -89,6 +90,7 @@ public class ViewHabitController {
         nameLabel.setText(habit.getName());
 
         purposeLabel.setText(habit.getPurpose());
+        locationLabel.setText( databaseManager.getTabName(habit));
 
         String priority = switch (habit.getPriority()) {
             case 1 -> "Low";
@@ -194,4 +196,6 @@ public class ViewHabitController {
         habitProgressGrid.add(cell, 1, row);
         habitProgressGrid.add(percentLabel, 2, row);
     }
+
+    @FXML private void back(ActionEvent event) { mainController.showHome(); }
 }
