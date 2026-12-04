@@ -4,6 +4,7 @@ import habitPop.controller.UpcomingController;
 import habitPop.model.DataBaseInterface.DatabaseManager;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import java.util.prefs.Preferences;
 
 import java.util.List;
 
@@ -18,6 +19,9 @@ public class AppStatus {
 
     private Habit selectedHabit;
     private Boolean UpcomingFrist = true;
+
+    private final Preferences preferences =  Preferences.userRoot().node("habitPop/settings");
+    private boolean showTodayOnly = preferences.getBoolean("showTodayOnly", false);
 
     public AppStatus() {
 
@@ -109,6 +113,19 @@ public class AppStatus {
 
     public void setDatabaseManager(DatabaseManager databaseManager) {
         this.databaseManager = databaseManager;
+    }
+
+    //----------------- Upcoming list show
+
+
+    public boolean isShowTodayOnly() {
+        return showTodayOnly;
+    }
+
+    public void setShowTodayOnly(boolean showTodayOnly) {
+        this.showTodayOnly = showTodayOnly;
+
+        preferences.putBoolean("showTodayOnly", showTodayOnly);
     }
 
 }

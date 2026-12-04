@@ -1,5 +1,6 @@
 package habitPop.controller;
 
+import habitPop.model.AppStatus;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -15,7 +16,16 @@ public class SettingsController {
 
     private final Preferences preferences =
             Preferences.userRoot().node("habitPop/settings");
+    private AppStatus appState;
 
+    @FXML
+    private ToggleButton todayButton;
+
+    @FXML
+    private ToggleButton allButton;
+
+    @FXML
+    private ToggleGroup habitViewGroup;
     @FXML
     private ToggleGroup themeGroup;
 
@@ -155,6 +165,7 @@ public class SettingsController {
         }
 
         try {
+            appState.setShowTodayOnly(todayButton.isSelected());
             preferences.flush();
 
             System.out.println("Settings saved successfully");
@@ -265,5 +276,25 @@ public class SettingsController {
         Parent root = lightThemeButton.getScene().getRoot();
         root.getStyleClass().remove("dark-mode");
         lightThemeButton.setSelected(true);
+    }
+
+    @FXML
+    private void showToday() {
+        appState.setShowTodayOnly(true);
+    }
+
+    @FXML
+    private void showAll() {
+        appState.setShowTodayOnly(false);
+    }
+
+    public void setAppState(AppStatus appState) {
+        this.appState = appState;
+        habitViewGroup.selectToggle(
+                appState.isShowTodayOnly()
+                        ? todayButton
+                        : allButton
+        );
+
     }
 }

@@ -36,8 +36,11 @@ public class UpcomingController {
     private MainController mainController;
     private DatabaseManager databaseManager;
 
+
     private final Preferences preferences =
             Preferences.userRoot().node("habitPop/settings");
+    @FXML
+    private TableColumn<UpcomingOccurrence, Void> actionColumn;
 
     @FXML
     private TableView<UpcomingOccurrence> habitTable;
@@ -156,8 +159,8 @@ public class UpcomingController {
                 }
             };
         });
-
         setupRows();
+        setupActionColumn();
     }
 
     private void setupRows() {
@@ -314,8 +317,8 @@ public class UpcomingController {
                 preferences.getBoolean("showCompleted", true);
 
         for (Habit habit : appState.getHabits()) {
-
-            for (int i = 0; i < 7; i++) {
+            int daysToShow = appState.isShowTodayOnly() ? 1 : 7;
+            for (int i = 0; i < daysToShow; i++) {
 
                 LocalDate date = now.toLocalDate().plusDays(i);
 
@@ -396,6 +399,33 @@ public class UpcomingController {
                 occurrence.getHabit().getName()
                         + " - Completed: " + completed
         );
+    }
+    private void setupActionColumn() {
+
+        actionColumn.setCellFactory(column -> {
+
+            return new TableCell<UpcomingOccurrence, Void>() {
+                private final Button viewButton = new Button("View");
+
+                {
+                    viewButton.setOnAction(event -> {
+                        UpcomingOccurrence occurrence = getTableRow().getItem();
+                        if (occurrence != null) {
+                            appState.setSelectedHabit(occurrence.getHabit());
+                            mainController.VeiwHabit();
+                        }
+                    });
+                }
+
+                @Override
+                protected void updateItem(Void item, boolean empty) {
+
+                    super.updateItem(item, empty);
+
+                    setGraphic(empty ? null : viewButton);
+                }
+            };
+        });
     }
 
     public void setAppState(AppStatus appState) { this.appState = appState; }

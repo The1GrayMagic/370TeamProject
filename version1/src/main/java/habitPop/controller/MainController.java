@@ -103,6 +103,12 @@ public class MainController {
                 editHabitController.load();
             }
 
+            if (controller instanceof SettingsController settingsController) {
+
+                settingsController.setAppState(appState);
+
+            }
+
             pageContainer.getChildren().setAll(page);
 
             // Make loaded page fill the AnchorPane
