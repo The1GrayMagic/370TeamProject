@@ -150,8 +150,7 @@ public class UpcomingController {
                     }
                     else {
 
-                        checkBox.setSelected(
-                                Boolean.TRUE.equals(completed)
+                        checkBox.setSelected(Boolean.TRUE.equals(completed)
                         );
 
                         setGraphic(checkBox);
@@ -251,7 +250,9 @@ public class UpcomingController {
                 refreshUpcoming();
                 popup.hide();
             });
-
+            popup.setOnHidden(event -> {
+                refreshUpcoming();
+            });
             // Prepare the layout before calculating its dimensions
             notificationRoot.applyCss();
             notificationRoot.autosize();
