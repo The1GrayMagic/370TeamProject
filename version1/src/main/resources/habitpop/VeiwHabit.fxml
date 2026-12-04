@@ -172,4 +172,8 @@
             styleClass="Button"
             text="Edit Habit"
             alignment="CENTER_RIGHT"/>
+    <Button onAction="#back"
+            styleClass="Button"
+            text="Home"
+            alignment="CENTER_RIGHT"/>
 </VBox>

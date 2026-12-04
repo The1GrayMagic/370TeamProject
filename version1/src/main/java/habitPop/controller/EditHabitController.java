@@ -74,7 +74,7 @@ public class EditHabitController {
 
         nameField.setText(habit.getName());
         purposeField.setText(habit.getPurpose());
-        locationField.setText(databaseManager.getLocationForHabit(habit));
+        locationField.setText(databaseManager.getTabName(habit));
 
         switch (habit.getPriority()) {
             case 1 ->
@@ -111,18 +111,104 @@ public class EditHabitController {
             boolean confirmed = controller.isConfirmed();
 
             if (confirmed) {
-                // delete the habit
+                databaseManager.deleteHabit(habit);
+                mainController.showHome();
             }
         }catch (IOException e) {
                 e.printStackTrace();
         }
     }
-    @FXML private void saveHabit(ActionEvent event){
 
+    @FXML
+    private void saveHabit(ActionEvent event) {
 
+        Habit habit = appState.getSelectedHabit();
 
+        if (habit == null) {
+            return;
+        }
 
+        // 1. Retrieve the edited values
+        String name = nameField.getText().trim();
+        String description = purposeField.getText();
+        Integer priority = null;
+        if (lowPriority.isSelected()) {
+            priority = 1;
+        } else if (mediumPriority.isSelected()) {
+            priority = 2;
+        } else if (highPriority.isSelected()) {
+            priority = 3;
+        }
+        // 2. Validate the input
+        if (name.isEmpty() || priority == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Invalid Habit");
+            alert.setHeaderText(null);
+            alert.setContentText("Please complete the required fields.");
+            alert.showAndWait();
+            return;
+        }
 
+        // 3. Update the habit object
+        habit.setName(name);
+        habit.setDescription(description);
+        habit.setPriority(priority);
+        saveSchedule(habit);
+        // Update the edited schedule here as well
+
+        // 4. Save changes to the database
+        boolean saved = databaseManager.updateHabit(habit, locationField.getText().trim());
+
+        if (saved) {
+
+            // 5. Update the selected habit
+            appState.setSelectedHabit(habit);
+            mainController.VeiwHabit();
+        } else {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Save Failed");
+            alert.setHeaderText(null);
+            alert.setContentText("Unable to save habit changes.");
+            alert.showAndWait();
+        }
+    }
+    private void saveSchedule(Habit habit) {
+
+        Map<DayOfWeek, List<LocalTime>> schedule =
+                new EnumMap<>(DayOfWeek.class);
+
+        for (DayOfWeek day : DayOfWeek.values()) {
+
+            if (!isDaySelected(day)) {
+                continue;
+            }
+
+            List<LocalTime> times = new ArrayList<>(timesOfWeek.get(day));
+
+            // Selected day without a specific time means All Day
+            if (times.isEmpty()) {
+                times.add(null);
+            }
+
+            schedule.put(day, times);
+        }
+
+        // Replace the original habit schedule
+        habit.getTimesOfWeek().clear();
+        habit.getTimesOfWeek().putAll(schedule);
+    }
+
+    private boolean isDaySelected(DayOfWeek day) {
+
+        return switch (day) {
+            case MONDAY -> mondayCheck.isSelected();
+            case TUESDAY -> tuesdayCheck.isSelected();
+            case WEDNESDAY -> wednesdayCheck.isSelected();
+            case THURSDAY -> thursdayCheck.isSelected();
+            case FRIDAY -> fridayCheck.isSelected();
+            case SATURDAY -> saturdayCheck.isSelected();
+            case SUNDAY -> sundayCheck.isSelected();
+        };
     }
 
     private void copySchedule() {
@@ -148,6 +234,20 @@ public class EditHabitController {
         loadDay(DayOfWeek.FRIDAY, fridayTimes);
         loadDay(DayOfWeek.SATURDAY, saturdayTimes);
         loadDay(DayOfWeek.SUNDAY, sundayTimes);
+
+        mondayCheck.setSelected(hasSchedule(DayOfWeek.MONDAY));
+        tuesdayCheck.setSelected(hasSchedule(DayOfWeek.TUESDAY));
+        wednesdayCheck.setSelected(hasSchedule(DayOfWeek.WEDNESDAY));
+        thursdayCheck.setSelected(hasSchedule(DayOfWeek.THURSDAY));
+        fridayCheck.setSelected(hasSchedule(DayOfWeek.FRIDAY));
+        saturdayCheck.setSelected(hasSchedule(DayOfWeek.SATURDAY));
+        sundayCheck.setSelected(hasSchedule(DayOfWeek.SUNDAY));
+    }
+    private boolean hasSchedule(DayOfWeek day) {
+
+        List<LocalTime> times = timesOfWeek.get(day);
+
+        return times != null && !times.isEmpty();
     }
 
 
@@ -267,8 +367,19 @@ public class EditHabitController {
     }
 
     private void addTime(DayOfWeek day, FlowPane container, LocalTime time) {
-        timesOfWeek.get(day).add(time);
-        addTimeChip(container, day, time);
+
+        List<LocalTime> times = timesOfWeek.get(day);
+
+        // Remove All Day when adding a specific time
+        times.removeIf(t -> t == null);
+
+        // Prevent duplicate times
+        if (!times.contains(time)) {
+            times.add(time);
+        }
+
+        // Refresh the displayed time chips
+        loadDay(day, container);
     }
 
     private void addTimeChip(FlowPane container, DayOfWeek day, LocalTime time) {
@@ -276,9 +387,18 @@ public class EditHabitController {
         HBox chip = new HBox();
 
         chip.setSpacing(5);
-        Label timeLabel = new Label(time.format(DateTimeFormatter.ofPattern("h:mm a")));
-        Button removeButton = new Button("×");
+        String displayTime;
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("h:mm a");
 
+
+        if (time == null) {
+            displayTime = "All Day";
+        } else {
+            displayTime = time.format(formatter);
+        }
+
+        Label label = new Label(displayTime);
+        Button removeButton = new Button("x");
 
         removeButton.setOnAction(event -> {
             // Remove from actual schedule data
@@ -287,7 +407,7 @@ public class EditHabitController {
             container.getChildren().remove(chip);
         });
 
-        chip.getChildren().addAll(timeLabel, removeButton);
+        chip.getChildren().addAll(label, removeButton);
         chip.getStyleClass().add("time-chip");
         container.getChildren().add(chip);
     }

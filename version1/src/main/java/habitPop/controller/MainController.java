@@ -128,6 +128,7 @@ public class MainController {
     @FXML
     void showHome() {
         loadPage("Home.fxml");
+
     }
      void showNewHabit() {
         loadPage("NewHabit.fxml");

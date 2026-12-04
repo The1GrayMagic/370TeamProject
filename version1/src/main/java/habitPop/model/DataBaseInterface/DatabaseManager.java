@@ -131,39 +131,39 @@ public class DatabaseManager {
 
 
         // Update basic information
-        boolean habitSuccess =
-                habitDatabase.updateHabit(
-                        habit.getId(),
-                        habit
-                );
+        boolean habitSuccess = habitDatabase.updateHabit(habit.getId(), habit);
 
         if (!habitSuccess) {
             return false;
         }
 
-
         // Update schedule
-        boolean scheduleSuccess =
-                scheduleDatabase.updateSchedule(
-                        habit.getId(),
-                        habit.getTimesOfWeek()
-                );
+        boolean scheduleSuccess = scheduleDatabase.updateSchedule(habit.getId(), habit.getTimesOfWeek());
 
         if (!scheduleSuccess) {
             return false;
         }
 
 
-        /*
-         * Later:
-         *
-         * update habit-tab relationships here
-         * if those are stored inside Habit.
-         */
+        return true;
+    }
 
+    public boolean updateHabit(Habit habit, String tabName) {
+
+        if (!updateHabit(habit)) {
+            return false;
+        }
+        boolean tabUpdate = tabDatabase.updateHabitTab(habit.getId(), tabName);
+
+        if (!tabUpdate){
+            return false;
+        }
 
         return true;
     }
+
+
+
 
 
     // ---------------------------------------------------------
@@ -203,12 +203,8 @@ public class DatabaseManager {
                 habitId
         );
 
+        tabDatabase.removeHabitFromAllTabs(habitId);
 
-        /*
-         * Later:
-         *
-         * tabDatabase.removeHabitFromAllTabs(habitId);
-         */
 
 
         // Finally delete the actual habit
@@ -250,6 +246,14 @@ public class DatabaseManager {
     // =========================================================
     // TAB
     // =========================================================
+
+    public String getTabName(Habit habit) {
+
+        if (habit == null || habit.getId() == -1) {
+            return "No Location";
+        }
+        return tabDatabase.getTabName(habit.getId());
+    }
 
     public boolean addTabName(String name, Habit habit) {
 
@@ -298,6 +302,7 @@ public class DatabaseManager {
          * If your Tab class doesn't yet,
          * you should add that just like Habit.
          */
+
 return false;
        // return tabDatabase.updateTab(
          //       tab
