@@ -114,7 +114,7 @@
 
         <CheckBox fx:id="showCompletedCheckBox"
                   text="Show completed habits"
-                  selected="true"/>
+                  selected="false"/>
 
         <CheckBox fx:id="showProgressGraphCheckBox"
                   text="Show progress graph"
@@ -123,8 +123,9 @@
 
             <Label text="Default habit view:"/>
 
-            <ToggleButton fx:id="todayButton"
-                          text="Today">
+            <ToggleButton fx:id="allButton"
+                          text="Week"
+                          selected="true">
 
                 <toggleGroup>
                     <fx:reference source="habitViewGroup"/>
@@ -132,9 +133,8 @@
 
             </ToggleButton>
 
-            <ToggleButton fx:id="allButton"
-                          text="Week"
-                          selected="true">
+            <ToggleButton fx:id="todayButton"
+                          text="Today">
 
                 <toggleGroup>
                     <fx:reference source="habitViewGroup"/>

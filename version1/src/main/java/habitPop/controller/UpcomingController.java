@@ -269,7 +269,7 @@ public class UpcomingController {
 
             // Show directly at the bottom-right position
             popup.show(owner, x, y);
-
+            NotificationController.playNotificationSound();
             System.out.println("Notification popup displayed!");
 
             PauseTransition delay =
@@ -315,7 +315,7 @@ public class UpcomingController {
         LocalDateTime now = LocalDateTime.now();
 
         boolean showCompleted =
-                preferences.getBoolean("showCompleted", true);
+                preferences.getBoolean("showCompleted", false);
 
         for (Habit habit : appState.getHabits()) {
             int daysToShow = appState.isShowTodayOnly() ? 1 : 7;
@@ -364,14 +364,13 @@ public class UpcomingController {
     }
 
     private void setCompleted(
-            UpcomingOccurrence occurrence,
-            boolean completed) {
+            UpcomingOccurrence occurrence, boolean completed) {
 
         Habit habit = occurrence.getHabit();
 
         // 1. Save to the database
         boolean saved = databaseManager.saveHabitCompletion(
-                habit,
+                occurrence.getHabit(),
                 occurrence.getDate(),
                 occurrence.getTime(),
                 completed
@@ -395,11 +394,21 @@ public class UpcomingController {
             System.out.println("DayStatus does not exist!");
         }
 
-        // 3. Show notification or refresh
+        //3. read display preference
+        boolean showCompleted =
+                preferences.getBoolean("showCompleted", false);
+
+        //4.hide completed habit if setting is off
+        if(completed && !showCompleted) {
+            habitTable.getItems().remove(occurrence);
+        }
+
+        //5.refresh table
+        habitTable.refresh();
+
+        // 6. Show notification or refresh
         if (completed) {
             showCompletionNotification(occurrence);
-        } else {
-            refreshUpcoming();
         }
 
     }

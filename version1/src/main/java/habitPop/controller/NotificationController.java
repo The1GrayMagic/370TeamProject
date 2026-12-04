@@ -2,6 +2,8 @@ package habitPop.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import java.awt.Toolkit;
+import java.util.prefs.Preferences;
 
 public class NotificationController {
 
@@ -24,4 +26,18 @@ public class NotificationController {
             undoAction.run();
         }
     }
+
+    public static void playNotificationSound() {
+        Preferences preferences =
+                Preferences.userRoot().node("habitPop/settings");
+
+        boolean playSound =
+                preferences.getBoolean("notificationSound", true);
+
+        if (playSound) {
+            Toolkit.getDefaultToolkit().beep();
+        }
+    }
+
+
 }

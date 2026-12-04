@@ -329,7 +329,7 @@ public class HabitALLTableController {
     public void loadAll() {
 
         boolean showCompleted =
-                preferences.getBoolean("showCompleted", true);
+                preferences.getBoolean("showCompleted", false);
 
         List<Habit> visibleHabits = new ArrayList<>();
 
