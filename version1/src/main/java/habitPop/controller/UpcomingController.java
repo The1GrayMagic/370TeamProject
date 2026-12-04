@@ -250,9 +250,9 @@ public class UpcomingController {
                 refreshUpcoming();
                 popup.hide();
             });
-            popup.setOnHidden(event -> {
+          /*  popup.setOnHidden(event -> {
                 refreshUpcoming();
-            });
+            });*/
             // Prepare the layout before calculating its dimensions
             notificationRoot.applyCss();
             notificationRoot.autosize();
