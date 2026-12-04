@@ -113,16 +113,10 @@ public class DatabaseManager {
 
     public List<Habit> getHabits() {
 
-
-        
-
-
-
-
-
-
         return habitDatabase.getHabits();
     }
+
+
 
 
     // ---------------------------------------------------------
