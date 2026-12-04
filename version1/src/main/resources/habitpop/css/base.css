@@ -216,6 +216,7 @@
     -fx-border-color: #DCEBDD;
     -fx-border-radius: 10px;
     -fx-background-radius: 10px;
+    -fx-background-color: white;
 }
 
 .location-tabs .scroll-pane {

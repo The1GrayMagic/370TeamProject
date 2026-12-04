@@ -25,7 +25,7 @@
               left="15.0"/>
    </padding>
    <!-- HIGH PRIORITY -->
-   <TabPane styleClass="location-tabs"
+   <TabPane styleClass="habit-table"
             tabClosingPolicy="UNAVAILABLE"
             VBox.vgrow="ALWAYS">
       <tabs>
@@ -44,7 +44,7 @@
       </tabs>
    </TabPane>
    <!-- MEDIUM PRIORITY -->
-   <TabPane styleClass="location-tabs"
+   <TabPane styleClass="habit-table"
             tabClosingPolicy="UNAVAILABLE"
             VBox.vgrow="ALWAYS">
       <tabs>
@@ -63,7 +63,7 @@
       </tabs>
    </TabPane>
    <!-- LOW PRIORITY -->
-   <TabPane styleClass="location-tabs"
+   <TabPane styleClass="habit-table"
             tabClosingPolicy="UNAVAILABLE"
             VBox.vgrow="ALWAYS">
       <tabs>
