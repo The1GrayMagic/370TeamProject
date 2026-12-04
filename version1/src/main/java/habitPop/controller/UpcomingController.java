@@ -367,9 +367,11 @@ public class UpcomingController {
             UpcomingOccurrence occurrence,
             boolean completed) {
 
-        // Save the completion to the database
+        Habit habit = occurrence.getHabit();
+
+        // 1. Save to the database
         boolean saved = databaseManager.saveHabitCompletion(
-                occurrence.getHabit(),
+                habit,
                 occurrence.getDate(),
                 occurrence.getTime(),
                 completed
@@ -381,25 +383,25 @@ public class UpcomingController {
             return;
         }
 
+        // 2. Update in-memory completion status
+        DayStatus dayStatus = habit.getDay(occurrence.getDate());
+
+        if (dayStatus != null) {
+            dayStatus.getCompletions().put(
+                    occurrence.getTime(),
+                    completed
+            );
+        } else {
+            System.out.println("DayStatus does not exist!");
+        }
+
+        // 3. Show notification or refresh
         if (completed) {
             showCompletionNotification(occurrence);
+        } else {
+            refreshUpcoming();
         }
 
-        // Read the setting
-        boolean showCompleted =
-                preferences.getBoolean("showCompleted", true);
-
-        // Hide the completed occurrence
-        if (completed && !showCompleted) {
-            habitTable.getItems().remove(occurrence);
-        }
-
-        habitTable.refresh();
-
-        System.out.println(
-                occurrence.getHabit().getName()
-                        + " - Completed: " + completed
-        );
     }
     private void setupActionColumn() {
 
