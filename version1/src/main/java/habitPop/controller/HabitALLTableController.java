@@ -37,6 +37,8 @@ public class HabitALLTableController {
 
     @FXML
     private TableView<Habit> habitTable;
+    @FXML
+    private TableColumn<Habit, Void> actionColumn;
 
     @FXML
     private TableColumn<Habit, String> nameColumn;
@@ -327,7 +329,7 @@ public class HabitALLTableController {
     public void loadAll() {
 
         boolean showCompleted =
-                preferences.getBoolean("showCompleted", true);
+                preferences.getBoolean("showCompleted", false);
 
         List<Habit> visibleHabits = new ArrayList<>();
 
@@ -345,6 +347,38 @@ public class HabitALLTableController {
         );
 
         SetupColumes();
+        setupActionColumn();
         habitTable.refresh();
+    }
+
+    private void setupActionColumn() {
+
+        actionColumn.setCellFactory(column -> {
+
+            return new TableCell<Habit, Void>() {
+
+                private final Button viewButton = new Button("View");
+
+                {
+                    viewButton.setOnAction(event -> {
+
+                        Habit habit = getTableRow().getItem();
+
+                        if (habit != null) {
+                            appState.setSelectedHabit(habit);
+                            mainController.VeiwHabit();
+                        }
+                    });
+                }
+
+                @Override
+                protected void updateItem(Void item, boolean empty) {
+
+                    super.updateItem(item, empty);
+
+                    setGraphic(empty ? null : viewButton);
+                }
+            };
+        });
     }
 }

@@ -165,4 +165,11 @@ public class Habit {
         id =habitId;
     }
 
+    public void setName(String name) { this.name = name; }
+
+    public void setDescription(String description) { this.purpose = description;
+    }
+
+    public void setPriority(Integer priority) { this.priority = priority;
+    }
 }

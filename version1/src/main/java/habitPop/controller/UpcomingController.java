@@ -21,14 +21,26 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import javafx.fxml.FXMLLoader;
+import javafx.stage.Window;
+import javafx.scene.Parent;
+import javafx.stage.Popup;
+import javafx.stage.Screen;
+import javafx.geometry.Rectangle2D;
+import javafx.animation.PauseTransition;
+import javafx.util.Duration;
+
 public class UpcomingController {
 
     private AppStatus appState;
     private MainController mainController;
     private DatabaseManager databaseManager;
 
+
     private final Preferences preferences =
             Preferences.userRoot().node("habitPop/settings");
+    @FXML
+    private TableColumn<UpcomingOccurrence, Void> actionColumn;
 
     @FXML
     private TableView<UpcomingOccurrence> habitTable;
@@ -138,8 +150,7 @@ public class UpcomingController {
                     }
                     else {
 
-                        checkBox.setSelected(
-                                Boolean.TRUE.equals(completed)
+                        checkBox.setSelected(Boolean.TRUE.equals(completed)
                         );
 
                         setGraphic(checkBox);
@@ -147,8 +158,8 @@ public class UpcomingController {
                 }
             };
         });
-
         setupRows();
+        setupActionColumn();
     }
 
     private void setupRows() {
@@ -208,6 +219,76 @@ public class UpcomingController {
         return next;
     }
 
+
+    private void showCompletionNotification(UpcomingOccurrence occurrence) {
+
+        try {
+            System.out.println("Attempting to show notification for: " + occurrence.getHabit().getName());
+
+            var resource = getClass().getResource("/habitpop/Notification.fxml");
+
+            System.out.println("FXML resource: " + resource);
+
+            if (resource == null) {
+                throw new RuntimeException("Cannot find notification.fxml!");
+            }
+
+            FXMLLoader loader = new FXMLLoader(resource);
+
+            Parent notificationRoot = loader.load();
+
+            NotificationController controller = loader.getController();
+
+            controller.setHabitName(occurrence.getHabit().getName());
+
+            Popup popup = new Popup();
+            popup.getContent().add(notificationRoot);
+            popup.setAutoHide(true);
+
+            controller.setUndoAction(() -> {
+                setCompleted(occurrence, false);
+                refreshUpcoming();
+                popup.hide();
+            });
+          /*  popup.setOnHidden(event -> {
+                refreshUpcoming();
+            });*/
+            // Prepare the layout before calculating its dimensions
+            notificationRoot.applyCss();
+            notificationRoot.autosize();
+
+            Window owner = habitTable.getScene().getWindow();
+
+            Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
+
+            double popupWidth = notificationRoot.prefWidth(-1);
+            double popupHeight = notificationRoot.prefHeight(-1);
+
+            double x = bounds.getMaxX() - popupWidth - 25;
+            double y = bounds.getMaxY() - popupHeight - 25;
+
+            // Show directly at the bottom-right position
+            popup.show(owner, x, y);
+            NotificationController.playNotificationSound();
+            System.out.println("Notification popup displayed!");
+
+            PauseTransition delay =
+                    new PauseTransition(Duration.seconds(3));
+
+            delay.setOnFinished(event -> popup.hide());
+            delay.play();
+
+        } catch (Exception e) {
+            System.out.println("\n========== NOTIFICATION ERROR ==========");
+            System.out.println("Exception type: " + e.getClass().getName());
+            System.out.println("Exception message: " + e.getMessage());
+
+            e.printStackTrace(System.out);
+
+            System.out.println("========== END ERROR ==========\n");
+        }
+    }
+
     private boolean isCompleted(UpcomingOccurrence occurrence) {
 
         Habit habit = occurrence.getHabit();
@@ -234,11 +315,11 @@ public class UpcomingController {
         LocalDateTime now = LocalDateTime.now();
 
         boolean showCompleted =
-                preferences.getBoolean("showCompleted", true);
+                preferences.getBoolean("showCompleted", false);
 
         for (Habit habit : appState.getHabits()) {
-
-            for (int i = 0; i < 7; i++) {
+            int daysToShow = appState.isShowTodayOnly() ? 1 : 7;
+            for (int i = 0; i < daysToShow; i++) {
 
                 LocalDate date = now.toLocalDate().plusDays(i);
 
@@ -283,10 +364,11 @@ public class UpcomingController {
     }
 
     private void setCompleted(
-            UpcomingOccurrence occurrence,
-            boolean completed) {
+            UpcomingOccurrence occurrence, boolean completed) {
 
-        // Save the completion to the database
+        Habit habit = occurrence.getHabit();
+
+        // 1. Save to the database
         boolean saved = databaseManager.saveHabitCompletion(
                 occurrence.getHabit(),
                 occurrence.getDate(),
@@ -300,21 +382,62 @@ public class UpcomingController {
             return;
         }
 
-        // Read the setting
-        boolean showCompleted =
-                preferences.getBoolean("showCompleted", true);
+        // 2. Update in-memory completion status
+        DayStatus dayStatus = habit.getDay(occurrence.getDate());
 
-        // Hide the completed occurrence
-        if (completed && !showCompleted) {
+        if (dayStatus != null) {
+            dayStatus.getCompletions().put(
+                    occurrence.getTime(),
+                    completed
+            );
+        } else {
+            System.out.println("DayStatus does not exist!");
+        }
+
+        //3. read display preference
+        boolean showCompleted =
+                preferences.getBoolean("showCompleted", false);
+
+        //4.hide completed habit if setting is off
+        if(completed && !showCompleted) {
             habitTable.getItems().remove(occurrence);
         }
 
+        //5.refresh table
         habitTable.refresh();
 
-        System.out.println(
-                occurrence.getHabit().getName()
-                        + " - Completed: " + completed
-        );
+        // 6. Show notification or refresh
+        if (completed) {
+            showCompletionNotification(occurrence);
+        }
+
+    }
+    private void setupActionColumn() {
+
+        actionColumn.setCellFactory(column -> {
+
+            return new TableCell<UpcomingOccurrence, Void>() {
+                private final Button viewButton = new Button("View");
+
+                {
+                    viewButton.setOnAction(event -> {
+                        UpcomingOccurrence occurrence = getTableRow().getItem();
+                        if (occurrence != null) {
+                            appState.setSelectedHabit(occurrence.getHabit());
+                            mainController.VeiwHabit();
+                        }
+                    });
+                }
+
+                @Override
+                protected void updateItem(Void item, boolean empty) {
+
+                    super.updateItem(item, empty);
+
+                    setGraphic(empty ? null : viewButton);
+                }
+            };
+        });
     }
 
     public void setAppState(AppStatus appState) { this.appState = appState; }

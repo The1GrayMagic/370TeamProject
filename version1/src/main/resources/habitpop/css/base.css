@@ -6,7 +6,13 @@
 .page-title {
     -fx-font-size: 42px;
     -fx-font-weight: bold;
-    -fx-text-fill: #294F48;
+    -fx-fill: #294F48;
+}
+
+.app-title {
+    -fx-font-size: 35px;
+    -fx-font-weight: bold;
+    -fx-fill: #294F48;
 }
 
 .page-subtitle {
@@ -210,6 +216,7 @@
     -fx-border-color: #DCEBDD;
     -fx-border-radius: 10px;
     -fx-background-radius: 10px;
+    -fx-background-color: white;
 }
 
 .location-tabs .scroll-pane {
@@ -883,6 +890,95 @@
 .dark-mode #pageContainer {
     -fx-background-color: #181818;
 }
+
+
+/* Habit completion notification - Light Mode */
+
+.notification-root {
+    -fx-background-color: transparent;
+    -fx-font-family: "Segoe UI";
+}
+
+.notification-card {
+    -fx-background-color: white;
+    -fx-background-radius: 14px;
+    -fx-border-color: #DCEBDD;
+    -fx-border-radius: 14px;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, #A8C6B0, 12, 0.18, 0, 3);
+}
+
+.notification-dot {
+    -fx-fill: #4F8C70;
+}
+
+.notification-brand {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #294F48;
+}
+
+.notification-tag {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #789187;
+}
+
+.notification-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #315E50;
+}
+
+.notification-message {
+    -fx-font-size: 13px;
+    -fx-text-fill: #789187;
+}
+
+.notification-undo {
+    -fx-font-size: 13px;
+    -fx-padding: 6px 15px;
+    -fx-background-color: #E7F1E8;
+    -fx-text-fill: #315E50;
+    -fx-background-radius: 8px;
+}
+
+.notification-undo:hover {
+    -fx-background-color: #D5E8DA;
+    -fx-effect: none;
+}
+
+/* Dark Mode */
+
+.dark-mode .notification-card {
+    -fx-background-color: #252525;
+    -fx-border-color: #444444;
+    -fx-effect: none;
+}
+
+.dark-mode .notification-dot {
+    -fx-fill: #4F8C70;
+}
+
+.dark-mode .notification-brand,
+.dark-mode .notification-title {
+    -fx-text-fill: #B5E5D5;
+}
+
+.dark-mode .notification-tag,
+.dark-mode .notification-message {
+    -fx-text-fill: #A0B8AF;
+}
+
+.dark-mode .notification-undo {
+    -fx-background-color: #383838;
+    -fx-text-fill: #B5E5D5;
+}
+
+.dark-mode .notification-undo:hover {
+    -fx-background-color: #484848;
+}
+
 
 .progress-day-label {
     -fx-font-size: 11px;

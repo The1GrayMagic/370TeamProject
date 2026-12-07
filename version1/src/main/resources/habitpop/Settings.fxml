@@ -24,6 +24,7 @@
         <ToggleGroup fx:id="themeGroup"/>
         <ToggleGroup fx:id="timeFormatGroup"/>
         <ToggleGroup fx:id="weekStartGroup"/>
+        <ToggleGroup fx:id="habitViewGroup"/>
     </fx:define>
 
     <children>
@@ -113,11 +114,35 @@
 
         <CheckBox fx:id="showCompletedCheckBox"
                   text="Show completed habits"
-                  selected="true"/>
+                  selected="false"/>
 
         <CheckBox fx:id="showProgressGraphCheckBox"
                   text="Show progress graph"
                   selected="true"/>
+        <HBox spacing="10.0">
+
+            <Label text="Default habit view:"/>
+
+            <ToggleButton fx:id="allButton"
+                          text="Week"
+                          selected="true">
+
+                <toggleGroup>
+                    <fx:reference source="habitViewGroup"/>
+                </toggleGroup>
+
+            </ToggleButton>
+
+            <ToggleButton fx:id="todayButton"
+                          text="Today">
+
+                <toggleGroup>
+                    <fx:reference source="habitViewGroup"/>
+                </toggleGroup>
+
+            </ToggleButton>
+
+        </HBox>
 
         <HBox spacing="10.0">
 

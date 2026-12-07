@@ -23,6 +23,7 @@
             <TableColumn fx:id="priorityColumn" text="Priority"/>
             <TableColumn fx:id="dateTimeColumn"  text="Date/Time"/>
             <TableColumn fx:id="completedColumn" text="Completed"/>
+            <TableColumn fx:id="actionColumn"  text="Action" />
 
         </columns>
 

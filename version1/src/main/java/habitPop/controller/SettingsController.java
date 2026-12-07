@@ -1,5 +1,6 @@
 package habitPop.controller;
 
+import habitPop.model.AppStatus;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -15,7 +16,16 @@ public class SettingsController {
 
     private final Preferences preferences =
             Preferences.userRoot().node("habitPop/settings");
+    private AppStatus appState;
 
+    @FXML
+    private ToggleButton todayButton;
+
+    @FXML
+    private ToggleButton allButton;
+
+    @FXML
+    private ToggleGroup habitViewGroup;
     @FXML
     private ToggleGroup themeGroup;
 
@@ -63,13 +73,30 @@ public class SettingsController {
 
 
         defaultReminderTimeCombo.getItems().addAll(
+                "12:00 AM",
+                "1:00 AM",
+                "2:00 AM",
+                "3:00 AM",
+                "4:00 AM",
+                "5:00 AM",
                 "6:00 AM",
                 "7:00 AM",
                 "8:00 AM",
                 "9:00 AM",
+                "10:00 AM",
+                "11:00 AM",
                 "12:00 PM",
+                "1:00 PM",
+                "2:00 PM",
+                "3:00 PM",
+                "4:00 PM",
+                "5:00 PM",
                 "6:00 PM",
-                "8:00 PM"
+                "7:00 PM",
+                "8:00 PM",
+                "9:00 PM",
+                "10:00 PM",
+                "11:00 PM"
         );
 
         loadSettings();
@@ -155,6 +182,7 @@ public class SettingsController {
         }
 
         try {
+            appState.setShowTodayOnly(todayButton.isSelected());
             preferences.flush();
 
             System.out.println("Settings saved successfully");
@@ -207,7 +235,7 @@ public class SettingsController {
         );
 
         showCompletedCheckBox.setSelected(
-                preferences.getBoolean("showCompleted", true)
+                preferences.getBoolean("showCompleted", false)
         );
 
         showProgressGraphCheckBox.setSelected(
@@ -265,5 +293,25 @@ public class SettingsController {
         Parent root = lightThemeButton.getScene().getRoot();
         root.getStyleClass().remove("dark-mode");
         lightThemeButton.setSelected(true);
+    }
+
+    @FXML
+    private void showToday() {
+        appState.setShowTodayOnly(true);
+    }
+
+    @FXML
+    private void showAll() {
+        appState.setShowTodayOnly(false);
+    }
+
+    public void setAppState(AppStatus appState) {
+        this.appState = appState;
+        habitViewGroup.selectToggle(
+                appState.isShowTodayOnly()
+                        ? todayButton
+                        : allButton
+        );
+
     }
 }
