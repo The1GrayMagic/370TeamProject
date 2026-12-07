@@ -19,6 +19,7 @@ import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 public class HomeController {
 
@@ -112,6 +113,7 @@ public class HomeController {
 
 
 
+
 private void updateProgressTracker() {
     if (appState == null || databaseManager == null
             || weeklyProgressGrid == null
@@ -132,9 +134,10 @@ private void updateProgressTracker() {
     LocalDate firstDate = today.minusDays(27);
 
     double todayProgress = 0;
+    int todayTotalTasks = 0;
+    int todayCompletedTasks = 0;
 
     // Add weekday headings.
-    // The rightmost column always represents today.
     for (int column = 0; column < 7; column++) {
         LocalDate columnDate = today.minusDays(6 - column);
 
@@ -156,7 +159,6 @@ private void updateProgressTracker() {
         LocalDate weekStart = firstDate.plusDays(row * 7);
         LocalDate weekEnd = weekStart.plusDays(6);
 
-        // Add the date range to the left of each row.
         Label weekLabel = new Label(
                 weekStart.format(
                         java.time.format.DateTimeFormatter.ofPattern("MM-dd")
@@ -183,41 +185,28 @@ private void updateProgressTracker() {
             int totalTasks = 0;
             int completedTasks = 0;
 
+            // Count history records for this date.
             for (Habit habit : habits) {
-
-                if (habit.getTimesOfWeek() == null) {
-                    continue;
-                }
-
-                List<java.time.LocalTime> times =
-                        habit.getTimesOfWeek().get(date.getDayOfWeek());
-
-                if (times == null || times.isEmpty()) {
-                    continue;
-                }
 
                 List<DayStatus> history = habit.getHistory();
 
-                for (java.time.LocalTime time : times) {
-                    totalTasks++;
+                if (history == null) {
+                    continue;
+                }
 
-                    if (history == null) {
-                        continue;
-                    }
+                for (DayStatus status : history) {
 
-                    for (DayStatus status : history) {
-                        if (date.equals(status.getDate())) {
+                    if (date.equals(status.getDate())
+                            && status.getCompletions() != null) {
 
-                            if (status.getCompletions() != null) {
-                                Boolean completed =
-                                        status.getCompletions().get(time);
+                        for (Boolean completed :
+                                status.getCompletions().values()) {
 
-                                if (Boolean.TRUE.equals(completed)) {
-                                    completedTasks++;
-                                }
+                            totalTasks++;
+
+                            if (Boolean.TRUE.equals(completed)) {
+                                completedTasks++;
                             }
-
-                            break;
                         }
                     }
                 }
@@ -228,7 +217,11 @@ private void updateProgressTracker() {
                     : (double) completedTasks / totalTasks;
 
             if (date.equals(today)) {
-                todayProgress = percentage;
+                if (date.equals(today)) {
+                    todayProgress = percentage;
+                    todayTotalTasks = totalTasks;
+                    todayCompletedTasks = completedTasks;
+}
             }
 
             // Create the progress square.
@@ -253,14 +246,19 @@ private void updateProgressTracker() {
             }
 
             String tooltipText = totalTasks == 0
-                    ? date + "\nNo habits scheduled"
+                    ? date + "\nNo history data"
                     : date + "\n" + completedTasks + " / " + totalTasks
                       + " tasks completed\n"
                       + Math.round(percentage * 100) + "%";
 
-            Tooltip.install(cell, new Tooltip(tooltipText));
+            Tooltip cellTooltip = new Tooltip(tooltipText);
 
-            // Offset by one column and one row for the labels.
+            // Keep the tooltip visible while hovering.
+            cellTooltip.setShowDuration(Duration.INDEFINITE);
+            cellTooltip.setHideDelay(Duration.millis(100));
+
+            Tooltip.install(cell, cellTooltip);
+
             weeklyProgressGrid.add(cell, column + 1, row + 1);
 
             GridPane.setHalignment(cell, javafx.geometry.HPos.CENTER);
@@ -271,9 +269,26 @@ private void updateProgressTracker() {
     }
 
     completionProgress.setProgress(todayProgress);
+
+    // Create tooltip for the circular progress tracker.
+    String circularTooltipText;
+
+    if (todayTotalTasks == 0) {
+        circularTooltipText = "Today's Progress\nNo history data";
+    } else {
+        circularTooltipText =
+            "Today's Progress\n"
+            + todayCompletedTasks + " / " + todayTotalTasks
+            + " tasks completed\n"
+            + Math.round(todayProgress * 100) + "% completed";
+    }
+
+Tooltip circularTooltip = new Tooltip(circularTooltipText);
+circularTooltip.setShowDuration(Duration.INDEFINITE);
+circularTooltip.setHideDelay(Duration.millis(100));
+
+Tooltip.install(completionProgress, circularTooltip);
 }
-
-
 
     @FXML
     private void showUpcoming() {
